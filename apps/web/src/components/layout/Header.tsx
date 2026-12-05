@@ -49,8 +49,6 @@ export function Header() {
         return;
       }
       const rect = aboutEl.getBoundingClientRect();
-      // Activate "Մեր մասին" only once the user reaches #about (and keep it below #about);
-      // stay on "Գլխավոր" for all sections above #about that don't have their own nav link.
       const next: SectionId = rect.top <= window.innerHeight * 0.45 ? 'about' : 'home';
       setSpiedSection((prev) => (prev === next ? prev : next));
     };
@@ -125,14 +123,25 @@ export function Header() {
   return (
     <>
       <header
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         className={cn(
-          'sticky top-0 z-40 w-full transition-all duration-200 bg-white',
+          'fixed top-0 left-0 right-0 z-40 w-full transition-colors duration-200 bg-white',
           isScrolled
-            ? 'h-[64px] border-b border-gray-100 shadow-xs'
-            : 'h-[68px] sm:h-[72px] border-b border-gray-100/50'
+            ? 'border-b border-gray-100 shadow-xs'
+            : 'border-b border-gray-100/50'
         )}
       >
-        <Container className="h-full flex items-center justify-between gap-2">
+        {/* Solid top shield prevents page content from peeking above the header during iOS toolbar collapse */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-full h-[120px] bg-white"
+        />
+        <Container
+          className={cn(
+            'flex items-center justify-between gap-2 transition-[height] duration-200',
+            isScrolled ? 'h-[64px]' : 'h-[68px] sm:h-[72px]'
+          )}
+        >
           {/* Brand Logo */}
           <a
             href="#home"

@@ -1,11 +1,15 @@
 import { useEffect, useRef } from 'react';
+import { useRouterState } from '@tanstack/react-router';
 import { ArrowUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getLenisInstance } from '@/hooks/useLenis';
+import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
 
 export function FloatingWidgets() {
   const { t } = useTranslation();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const prefersReducedMotion = useReducedMotionSafe();
   const { showScrollTop } = useScrollProgress();
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -13,43 +17,59 @@ export function FloatingWidgets() {
     const bar = barRef.current;
     if (!bar) return;
 
-    let maxScroll = 1;
-    let pendingScrollY = 0;
+    const getTargetRatio = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    };
+
+    let current = getTargetRatio();
+    let target = current;
     let rafId: number | null = null;
 
-    const updateMaxScroll = (docHeight: number) => {
-      maxScroll = Math.max(1, docHeight - window.innerHeight);
+    const render = (value: number) => {
+      bar.style.transform = `translate3d(0, 0, 0) scaleX(${value.toFixed(5)})`;
+    };
+
+    render(current);
+
+    const tick = () => {
+      const diff = target - current;
+      if (prefersReducedMotion || Math.abs(diff) < 0.0004) {
+        current = target;
+        render(current);
+        rafId = null;
+        return;
+      }
+
+      current += diff * 0.2;
+      render(current);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const syncTarget = () => {
+      target = getTargetRatio();
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined' && document.documentElement) {
-      resizeObserver = new ResizeObserver((entries) => {
-        const h = entries[0]?.contentRect.height;
-        if (h && h > 0) updateMaxScroll(h);
-      });
+      resizeObserver = new ResizeObserver(syncTarget);
       resizeObserver.observe(document.documentElement);
     }
 
-    const updateBar = () => {
-      rafId = null;
-      const ratio = Math.min(1, Math.max(0, pendingScrollY / maxScroll));
-      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    };
+    window.addEventListener('scroll', syncTarget, { passive: true });
+    window.addEventListener('resize', syncTarget, { passive: true });
 
-    const onScroll = () => {
-      pendingScrollY = window.scrollY;
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(updateBar);
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', syncTarget);
+      window.removeEventListener('resize', syncTarget);
       resizeObserver?.disconnect();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [pathname, prefersReducedMotion]);
 
   const scrollToTop = () => {
     const lenis = getLenisInstance();
@@ -66,12 +86,15 @@ export function FloatingWidgets() {
       <div
         ref={barRef}
         aria-hidden="true"
-        style={{ transform: 'scaleX(0)' }}
-        className="fixed left-0 right-0 top-0 z-50 h-[3.5px] bg-gradient-to-r from-[#019897] via-[#02B0AF] to-[#00d2d0] origin-left pointer-events-none shadow-[0_1px_8px_rgba(2,176,175,0.6)] will-change-transform"
+        style={{
+          top: 'env(safe-area-inset-top, 0px)',
+          transform: 'translate3d(0, 0, 0) scaleX(0)',
+        }}
+        className="fixed left-0 right-0 z-50 h-[3px] bg-gradient-to-r from-[#019897] via-[#02B0AF] to-[#00d2d0] origin-left pointer-events-none shadow-[0_1px_8px_rgba(2,176,175,0.5)] will-change-transform"
       />
 
       {/* Scroll to Top Button */}
-      <div className="fixed right-3 sm:right-5 bottom-[104px] md:bottom-6 z-40 pointer-events-none transition-all duration-300">
+      <div className="fixed right-3 sm:right-5 bottom-[calc(88px+env(safe-area-inset-bottom,0px))] md:bottom-6 z-40 pointer-events-none transition-all duration-300">
         <button
           type="button"
           onClick={scrollToTop}

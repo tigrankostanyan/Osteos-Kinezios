@@ -165,10 +165,7 @@ export function MobileBottomNav() {
     : 'none';
 
   return (
-    <div
-      className="md:hidden fixed inset-x-0 bottom-0 z-40 pointer-events-none px-3 pt-7"
-      style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom, 0px))' }}
-    >
+    <div className="md:hidden fixed inset-x-0 bottom-0 z-40 pointer-events-none px-2.5 pt-7 pb-0">
       {/* Shared SVG gradient definition for active floating icon */}
       <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
         <defs>
@@ -183,127 +180,139 @@ export function MobileBottomNav() {
       <nav
         ref={barRef}
         aria-label="Mobile Navigation"
-        style={{ height: `${BAR_HEIGHT}px` }}
         className="relative mx-auto w-full max-w-[460px] pointer-events-auto select-none"
       >
-        {/* Curved notched white bar surface */}
-        <div
-          aria-hidden="true"
-          style={{
-            filter:
-              'drop-shadow(0 10px 26px rgba(12, 35, 44, 0.14)) drop-shadow(0 2px 6px rgba(0, 118, 117, 0.08))',
-          }}
-          className="pointer-events-none absolute inset-0"
-        >
-          <div className="relative h-full w-full overflow-hidden rounded-t-[24px] rounded-b-[20px]">
-            <svg
-              width={geometry.svgWidth}
-              height={BAR_HEIGHT}
-              viewBox={`0 0 ${geometry.svgWidth} ${BAR_HEIGHT}`}
-              fill="none"
-              style={{
-                width: `${geometry.svgWidth}px`,
-                height: `${BAR_HEIGHT}px`,
-                transform: `translate3d(${geometry.notchTranslateX.toFixed(2)}px, 0, 0)`,
-                transition: slideTransition,
-              }}
-              className="block will-change-transform"
-            >
-              <path
-                d={geometry.pathD}
-                fill="#ffffff"
-                stroke="rgba(12, 35, 44, 0.07)"
-                strokeWidth="1"
-              />
-            </svg>
+        <div className="relative w-full" style={{ height: `${BAR_HEIGHT}px` }}>
+          {/* Curved notched white bar surface */}
+          <div
+            aria-hidden="true"
+            style={{
+              filter:
+                'drop-shadow(0 -6px 20px rgba(12, 35, 44, 0.11)) drop-shadow(0 -1px 4px rgba(0, 118, 117, 0.06))',
+            }}
+            className="pointer-events-none absolute inset-0"
+          >
+            <div className="relative h-full w-full overflow-hidden rounded-t-[24px] rounded-b-none">
+              <svg
+                width={geometry.svgWidth}
+                height={BAR_HEIGHT}
+                viewBox={`0 0 ${geometry.svgWidth} ${BAR_HEIGHT}`}
+                fill="none"
+                style={{
+                  width: `${geometry.svgWidth}px`,
+                  height: `${BAR_HEIGHT}px`,
+                  transform: `translate3d(${geometry.notchTranslateX.toFixed(2)}px, 0, 0)`,
+                  transition: slideTransition,
+                }}
+                className="block will-change-transform"
+              >
+                <path
+                  d={geometry.pathD}
+                  fill="#ffffff"
+                  stroke="rgba(12, 35, 44, 0.07)"
+                  strokeWidth="1"
+                />
+              </svg>
+            </div>
           </div>
-        </div>
 
-        {/* Elevated sliding active circular button */}
-        <div
-          aria-hidden="true"
-          style={{
-            width: `${CIRCLE_SIZE}px`,
-            height: `${CIRCLE_SIZE}px`,
-            top: '-26px',
-            left: 0,
-            transform: `translate3d(${geometry.circleTranslateX.toFixed(2)}px, 0, 0)`,
-            transition: slideTransition,
-          }}
-          className="pointer-events-none absolute z-20 flex items-center justify-center rounded-full bg-white border border-teal-500/15 shadow-[0_8px_22px_rgba(0,118,117,0.22),0_2px_6px_rgba(12,35,44,0.08)] will-change-transform"
-        >
-          <span key={activeId} className="mobile-nav-icon-pop flex items-center justify-center">
-            <ActiveIcon
-              className="h-[22px] w-[22px]"
-              stroke={`url(#${gradientId})`}
-              strokeWidth={2.25}
-            />
-          </span>
-        </div>
+          {/* Elevated sliding active circular button */}
+          <div
+            aria-hidden="true"
+            style={{
+              width: `${CIRCLE_SIZE}px`,
+              height: `${CIRCLE_SIZE}px`,
+              top: '-26px',
+              left: 0,
+              transform: `translate3d(${geometry.circleTranslateX.toFixed(2)}px, 0, 0)`,
+              transition: slideTransition,
+            }}
+            className="pointer-events-none absolute z-20 flex items-center justify-center rounded-full bg-white border border-teal-500/15 shadow-[0_8px_22px_rgba(0,118,117,0.22),0_2px_6px_rgba(12,35,44,0.08)] will-change-transform"
+          >
+            <span key={activeId} className="mobile-nav-icon-pop flex items-center justify-center">
+              <ActiveIcon
+                className="h-[22px] w-[22px]"
+                stroke={`url(#${gradientId})`}
+                strokeWidth={2.25}
+              />
+            </span>
+          </div>
 
-        {/* Interactive navigation slots */}
-        <div className="relative z-10 grid h-full grid-cols-5 items-end">
-          {BOTTOM_NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.id === activeId;
-            const label = t(item.translationKey);
+          {/* Interactive navigation slots */}
+          <div className="relative z-10 grid h-full grid-cols-5 items-end">
+            {BOTTOM_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = item.id === activeId;
+              const label = t(item.translationKey);
 
-            const content = (
-              <>
-                <span
-                  className={cn(
-                    'flex h-6 w-6 items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                    isActive
-                      ? 'opacity-0 -translate-y-3 scale-75 pointer-events-none'
-                      : 'opacity-100 translate-y-0 scale-100 text-slate-600'
-                  )}
-                >
-                  <Icon className="h-[20px] w-[20px]" strokeWidth={1.85} />
-                </span>
-                <span
-                  className={cn(
-                    'mt-1 block max-w-full truncate px-1 text-[9.5px] xs:text-[10.5px] leading-none tracking-[-0.01em] transition-colors duration-200',
-                    isActive ? 'font-bold text-[#0c232c]' : 'font-medium text-slate-500'
-                  )}
-                >
-                  {label}
-                </span>
-              </>
-            );
+              const content = (
+                <>
+                  <span
+                    className={cn(
+                      'flex h-6 w-6 items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                      isActive
+                        ? 'opacity-0 -translate-y-3 scale-75 pointer-events-none'
+                        : 'opacity-100 translate-y-0 scale-100 text-slate-600'
+                    )}
+                  >
+                    <Icon className="h-[20px] w-[20px]" strokeWidth={1.85} />
+                  </span>
+                  <span
+                    className={cn(
+                      'mt-1 block max-w-full truncate px-0.5 text-[9.5px] xs:text-[10.5px] leading-none tracking-[-0.01em] transition-colors duration-200',
+                      isActive ? 'font-bold text-[#0c232c]' : 'font-medium text-slate-500'
+                    )}
+                  >
+                    {label}
+                  </span>
+                </>
+              );
 
-            if (item.isCall) {
+              if (item.isCall) {
+                return (
+                  <a
+                    key={item.id}
+                    href={phoneHref}
+                    onClick={handleCallTap}
+                    aria-label={label}
+                    className="flex h-full flex-col items-center justify-end pb-2.5 pt-1.5 cursor-pointer focus-visible:outline-none active:scale-95 transition-transform"
+                  >
+                    {content}
+                  </a>
+                );
+              }
+
               return (
-                <a
+                <button
                   key={item.id}
-                  href={phoneHref}
-                  onClick={handleCallTap}
+                  type="button"
+                  onClick={() => {
+                    setPressedCall(false);
+                    if (item.sectionId) {
+                      scrollToSection(item.sectionId);
+                    }
+                  }}
                   aria-label={label}
+                  aria-current={isActive ? 'page' : undefined}
                   className="flex h-full flex-col items-center justify-end pb-2.5 pt-1.5 cursor-pointer focus-visible:outline-none active:scale-95 transition-transform"
                 >
                   {content}
-                </a>
+                </button>
               );
-            }
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setPressedCall(false);
-                  if (item.sectionId) {
-                    scrollToSection(item.sectionId);
-                  }
-                }}
-                aria-label={label}
-                aria-current={isActive ? 'page' : undefined}
-                className="flex h-full flex-col items-center justify-end pb-2.5 pt-1.5 cursor-pointer focus-visible:outline-none active:scale-95 transition-transform"
-              >
-                {content}
-              </button>
-            );
-          })}
+            })}
+          </div>
         </div>
+
+        {/* Seamless safe-area base anchored flush to the bottom edge */}
+        <div
+          aria-hidden="true"
+          className="relative -mt-px w-full bg-white"
+          style={{ height: 'env(safe-area-inset-bottom, 0px)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-full h-[64px] bg-white"
+        />
       </nav>
     </div>
   );

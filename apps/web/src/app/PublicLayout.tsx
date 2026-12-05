@@ -38,7 +38,7 @@ export function PublicLayout() {
     <PublicSiteProvider>
       <div className="flex min-h-screen flex-col">
         <Header />
-        <main className="flex-1">
+        <main className="flex-1 pt-[calc(68px+env(safe-area-inset-top,0px))] sm:pt-[calc(72px+env(safe-area-inset-top,0px))]">
           <Outlet />
         </main>
         <DeferredSection minHeight={480}>
