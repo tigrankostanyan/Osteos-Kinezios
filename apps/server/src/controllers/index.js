@@ -1,0 +1,15 @@
+module.exports = {
+  auth: require("./auth"),
+  mfa: require("./mfa"),
+  emailChange: require("./emailChange"),
+  error: require("./error"),
+  image: require("./image"),
+  user: require("./user"),
+  siteSetting: require("./siteSetting"),
+  clinicService: require("./clinicService"),
+  consultation: require("./consultation"),
+  testimonial: require("./testimonial"),
+  faq: require("./faq"),
+  booking: require("./booking"),
+  inquiry: require("./inquiry"),
+};

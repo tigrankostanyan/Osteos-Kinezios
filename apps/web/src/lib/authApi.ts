@@ -1,0 +1,192 @@
+import { ApiError, apiRequest } from '@/lib/apiClient';
+
+export type AdminRole = 'admin' | 'operator';
+
+export interface PublicAdminUser {
+  id: number;
+  email: string;
+  name?: string;
+  role: AdminRole;
+  isTwoFactorEnabled: boolean;
+}
+
+export interface SessionCheckResult {
+  authenticated: boolean;
+  user: PublicAdminUser | null;
+}
+
+export type LoginResult =
+  | { status: 'SUCCESS'; user: PublicAdminUser }
+  | { status: 'REQUIRES_2FA'; mfaToken: string; email: string; message: string }
+  | { status: 'ERROR'; message: string };
+
+export interface Setup2FAResult {
+  status: 'SUCCESS' | 'ERROR';
+  qrCodeDataUrl?: string;
+  manualKey?: string;
+  message?: string;
+}
+
+export interface Verify2FASetupResult {
+  status: 'SUCCESS' | 'ERROR';
+  message: string;
+  user?: PublicAdminUser;
+  recoveryCodes?: string[];
+}
+
+function mapServerUser(raw: Record<string, unknown> | null | undefined): PublicAdminUser | null {
+  if (!raw || typeof raw !== 'object' || !raw.id || !raw.email) return null;
+  return {
+    id: Number(raw.id),
+    email: String(raw.email),
+    name: typeof raw.name === 'string' ? raw.name : undefined,
+    role: raw.role === 'operator' ? 'operator' : 'admin',
+    isTwoFactorEnabled: Boolean(raw.mfaEnabledAt || raw.isTwoFactorEnabled),
+  };
+}
+
+export async function verifyAdminSession(): Promise<SessionCheckResult> {
+  try {
+    const res = await apiRequest<{ authenticated?: boolean; user?: Record<string, unknown> | null }>(
+      '/api/v1/user/session',
+      { method: 'GET' }
+    );
+    const user = mapServerUser(res.user);
+    return {
+      authenticated: Boolean(user),
+      user,
+    };
+  } catch {
+    return { authenticated: false, user: null };
+  }
+}
+
+export async function loginAdmin(input: { email: string; password: string }): Promise<LoginResult> {
+  try {
+    const res = await apiRequest<{
+      status?: string;
+      mfaToken?: string;
+      user?: Record<string, unknown>;
+    }>('/api/v1/user/signIn', {
+      method: 'POST',
+      body: { email: input.email.trim().toLowerCase(), password: input.password },
+    });
+
+    if (res.status === 'mfa_required' && res.mfaToken) {
+      return {
+        status: 'REQUIRES_2FA',
+        mfaToken: res.mfaToken,
+        email: input.email.trim().toLowerCase(),
+        message: 'Մուտքագրեք Google Authenticator հավելվածի 6-նիշանոց կոդը',
+      };
+    }
+
+    const user = mapServerUser(res.user);
+    if (user) {
+      return { status: 'SUCCESS', user };
+    }
+    return { status: 'ERROR', message: 'Սխալ էլ․ փոստ կամ գաղտնաբառ' };
+  } catch (err) {
+    return {
+      status: 'ERROR',
+      message: err instanceof ApiError ? err.message : 'Մուտքի սխալ։ Փորձեք կրկին։',
+    };
+  }
+}
+
+export async function verifyLogin2FA(input: {
+  mfaToken: string;
+  totpCode: string;
+}): Promise<LoginResult> {
+  try {
+    const res = await apiRequest<{ user?: Record<string, unknown> }>('/api/v1/auth/mfa/challenge', {
+      method: 'POST',
+      body: { mfaToken: input.mfaToken, code: input.totpCode.trim() },
+    });
+    const user = mapServerUser(res.user);
+    if (user) {
+      return { status: 'SUCCESS', user };
+    }
+    return { status: 'ERROR', message: 'Սխալ 6-նիշանոց կոդ' };
+  } catch (err) {
+    return {
+      status: 'ERROR',
+      message: err instanceof ApiError ? err.message : '2FA հաստատման սխալ',
+    };
+  }
+}
+
+export async function logoutAdmin(): Promise<{ success: boolean }> {
+  try {
+    await apiRequest('/api/v1/user/logout', { method: 'POST' });
+  } catch {
+    // ignore
+  }
+  return { success: true };
+}
+
+export async function initiate2FASetup(): Promise<Setup2FAResult> {
+  try {
+    const res = await apiRequest<{ qrCodeDataUrl?: string; secret?: string }>(
+      '/api/v1/user/mfa/enroll',
+      { method: 'POST' }
+    );
+    return {
+      status: 'SUCCESS',
+      qrCodeDataUrl: res.qrCodeDataUrl,
+      manualKey: res.secret,
+    };
+  } catch (err) {
+    return {
+      status: 'ERROR',
+      message: err instanceof ApiError ? err.message : '2FA կարգավորման սխալ',
+    };
+  }
+}
+
+export async function confirm2FASetup(input: { totpCode: string }): Promise<Verify2FASetupResult> {
+  try {
+    const res = await apiRequest<{ enabled?: boolean; recoveryCodes?: string[] }>(
+      '/api/v1/user/mfa/verify',
+      {
+        method: 'POST',
+        body: { code: input.totpCode.trim() },
+      }
+    );
+    const session = await verifyAdminSession();
+    return {
+      status: 'SUCCESS',
+      message: 'Երկփուլային անվտանգությունը (Google 2FA) հաջողությամբ ակտիվացվեց։',
+      user: session.user ?? undefined,
+      recoveryCodes: res.recoveryCodes,
+    };
+  } catch (err) {
+    return {
+      status: 'ERROR',
+      message: err instanceof ApiError ? err.message : 'Մուտքագրված 6-նիշանոց կոդը սխալ է',
+    };
+  }
+}
+
+export async function disable2FA(input: {
+  password: string;
+  totpCode: string;
+}): Promise<Verify2FASetupResult> {
+  try {
+    await apiRequest('/api/v1/user/mfa/disable', {
+      method: 'POST',
+      body: { password: input.password, code: input.totpCode.trim() },
+    });
+    const session = await verifyAdminSession();
+    return {
+      status: 'SUCCESS',
+      message: 'Երկփուլային անվտանգությունը (2FA) անջատվեց։',
+      user: session.user ?? undefined,
+    };
+  } catch (err) {
+    return {
+      status: 'ERROR',
+      message: err instanceof ApiError ? err.message : 'Չհաջողվեց անջատել 2FA-ն',
+    };
+  }
+}

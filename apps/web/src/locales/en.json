@@ -1,0 +1,776 @@
+{
+  "meta": {
+    "title": "KINEZO — Kinesitherapy and Rehabilitation Center",
+    "description": "Kinesitherapy and rehabilitation treatment for a healthier, more active, and higher quality life. Yerevan, 12 Abovyan St. +374 55 123 456"
+  },
+  "brand": {
+    "name": "KINEZO",
+    "tagline": "Kinesitherapy | The Rhythm of Life"
+  },
+  "nav": {
+    "home": "Home",
+    "symptoms": "Symptom Guide",
+    "services": "Services",
+    "pricing": "Pricing",
+    "about": "About Us",
+    "faq": "FAQ",
+    "booking": "Booking",
+    "contact": "Contact",
+    "bookCta": "Book Appointment",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "switchLanguage": "Select language",
+    "copyPhoneTitle": "Click to copy phone number",
+    "copied": "Copied!"
+  },
+  "hero": {
+    "titleLine1": "You're Not Alone",
+    "titleHighlight": "Healing",
+    "titleLine2": "Starts Here",
+    "subtitle": "KINEZO provides specialized kinesitherapy and rehabilitation care for your spine, joints, and active journey.",
+    "primaryCta": "Book A Session",
+    "secondaryCta": "Our Services",
+    "symptomCta": "Where Does It Hurt?",
+    "installApp": "Install App",
+    "appInstalled": "Installed",
+    "photoAlt": "Kinesitherapy specialist with patient",
+    "tag1": "Feel Better",
+    "tag2": "Heal Gently",
+    "tag3": "Live Happier",
+    "tag4": "Grow Stronger",
+    "ratingVal": "4.9/5 Star — Rating",
+    "ratingSummary": "{{rating}}/5 · {{count}} reviews",
+    "ratingDesc": "Over 500 individuals who have confidently trusted KINEZO for their physical recovery and well-being.",
+    "stat1Num": "10+",
+    "stat1Text": "Years caring for your spinal and joint health",
+    "stat2Num": "1,500+",
+    "stat2Text": "Patients helped back to an active, pain-free life",
+    "trust": {
+      "safe": "Safe and effective",
+      "individual": "Personalized approach",
+      "active": "More active life"
+    }
+  },
+  "stats": {
+    "ariaLabel": "Clinic key metrics",
+    "stat1": {
+      "label": "Satisfied Patients"
+    },
+    "stat2": {
+      "label": "Successful Cases"
+    },
+    "stat3": {
+      "label": "Years Experience"
+    },
+    "stat4": {
+      "value": "Yerevan",
+      "label": "Convenient Location"
+    }
+  },
+  "services": {
+    "title": "Explore Our Services",
+    "subtitle": "Advanced rehabilitation and kinesitherapy therapies designed to relieve pain and restore natural movement.",
+    "learnMore": "View Details",
+    "modal": {
+      "price": "Session Price",
+      "duration": "Duration",
+      "specialist": "Lead Specialist",
+      "patients": "Patients Helped",
+      "includedTitle": "What's Included in Your Visit",
+      "included1": "Detailed biomechanical & musculoskeletal clinical examination",
+      "included2": "Personalized decompression and therapeutic movement program",
+      "included3": "Direct specialist supervision plus guided home exercises",
+      "bookThis": "Book This Service",
+      "close": "Close"
+    },
+    "items": {
+      "kinesitherapy": {
+        "title": "Kinesitherapy",
+        "desc": "Recovery of movement disorders and improvement of physical functioning.",
+        "badge": "12+ Doctors"
+      },
+      "rehabilitation": {
+        "title": "Rehabilitation Treatment",
+        "desc": "Recovery after injuries, surgeries, and neurological conditions.",
+        "badge": "15+ Years Exp."
+      },
+      "massage": {
+        "title": "Therapeutic Massage",
+        "desc": "Relief of muscular tension, enhancement of blood circulation, and pain reduction.",
+        "badge": "8+ Doctors"
+      },
+      "posture": {
+        "title": "Posture Correction",
+        "desc": "Posture diagnostics and spinal realignment for a healthier body.",
+        "badge": "100% Individual"
+      },
+      "spine": {
+        "title": "Spine & Joint Care",
+        "desc": "Targeted recovery for disc herniation, osteochondrosis, and joint pain.",
+        "badge": "14+ Doctors"
+      },
+      "neurology": {
+        "title": "Neurology Care",
+        "desc": "Effective recovery for chronic migraines, pinched nerves, and motor deficits.",
+        "badge": "10+ Doctors"
+      },
+      "sports": {
+        "title": "Sports Rehabilitation",
+        "desc": "Accelerated recovery from tendon, muscle, and ligament athletic trauma.",
+        "badge": "9+ Doctors"
+      },
+      "diagnostics": {
+        "title": "Diagnostics",
+        "desc": "Full biomechanical assessment and computerized spinal mapping.",
+        "badge": "100% Precision"
+      }
+    }
+  },
+  "comparison": {
+    "tag": "WHY KINESITHERAPY",
+    "title": "Same care. A fraction of the cost.",
+    "subtitle": "For back, joint, and spinal issues, kinesitherapy targets the root cause—faster, safer, and far more affordable than hospital surgery or long-term medication.",
+    "vs": "VS",
+    "standard": {
+      "badge": "TRADITIONAL CARE",
+      "price": "180,000 ֏+",
+      "caption": "Average cost of medications, diagnostics, and clinic visits",
+      "waitLabel": "Wait time",
+      "waitValue": "3-4 weeks",
+      "costLabel": "Out of pocket",
+      "costValue": "120,000+ ֏",
+      "rootLabel": "Solves root cause",
+      "rootValue": "Rarely"
+    },
+    "kinezo": {
+      "badge": "KINEZO CLINIC",
+      "price": "15,000 ֏",
+      "caption": "Full session cost with a personalized recovery program",
+      "waitLabel": "Wait time",
+      "waitValue": "10-15 min",
+      "costLabel": "Out of pocket",
+      "costValue": "None",
+      "rootLabel": "Solves root cause",
+      "rootValue": "Always"
+    },
+    "footnote": "* Data based on comparative averages for musculoskeletal recovery. Individual costs depend on your tailored plan."
+  },
+  "diagnostic": {
+    "title": "Easily book your physical assessment today",
+    "subtitle": "You've seen the specialists, but no one connected the dots—until now.",
+    "feature1": "Comprehensive biomechanical evaluation of spine and joints",
+    "feature2": "Personalized recovery program designed in a single visit",
+    "feature3": "Significant pain relief and restored mobility from week one",
+    "cta": "Book an Assessment",
+    "badge1": {
+      "title": "Spinal Mobility",
+      "val": "92%",
+      "status": "Optimal"
+    },
+    "badge2": {
+      "title": "Muscle Tension",
+      "val": "Balanced",
+      "status": "Normal"
+    },
+    "step1": "01. Assessment",
+    "step2": "02. Custom Plan",
+    "step3": "03. Full Recovery",
+    "tabs": {
+      "step1": {
+        "title": "Easily book your physical assessment today",
+        "subtitle": "You've seen different specialists, yet no one connected the dots. In your first 45–60 minutes, we pinpoint the exact mechanical root cause of your pain.",
+        "f1": "Biomechanical testing of spinal mobility, joints, and muscular balance",
+        "f2": "Review of MRI / X-ray imaging correlated with hands-on clinical findings",
+        "f3": "Clear, jargon-free explanation of what is causing your symptoms"
+      },
+      "step2": {
+        "title": "A recovery program engineered for your body",
+        "subtitle": "We never use generic templates. Your plan is calibrated to your age, pain threshold, and daily routine.",
+        "f1": "Phased schedule of decompression and active rehabilitation exercises",
+        "f2": "Precisely calibrated resistance without harmful spinal compression",
+        "f3": "Transparent session count, timeline, and upfront pricing"
+      },
+      "step3": {
+        "title": "Lasting recovery and pain recurrence prevention",
+        "subtitle": "Our goal is not temporary pain masking — it is rebuilding deep muscular support so you stay pain-free long term.",
+        "f1": "Noticeable pain reduction and easier movement within 2–3 visits",
+        "f2": "Re-evaluation of mobility and progress every 4 sessions",
+        "f3": "Custom home-exercise blueprint to maintain your recovery"
+      }
+    }
+  },
+  "consultations": {
+    "titlePart1": "Real",
+    "titlePart2": "Consultations",
+    "subtitle": "See how we sit down with each patient, uncover the root cause, and tailor effective recovery solutions.",
+    "viewAll": "Watch on YouTube",
+    "watchVideo": "Click to watch full case",
+    "items": {
+      "one": {
+        "title": "Lumbar Hernia Recovery & Natural Pain Relief",
+        "patient": "Armen G.",
+        "diagnosis": "Lumbar Hernia"
+      },
+      "two": {
+        "title": "Knee Joint Mobility Restoration Without Surgery",
+        "patient": "Anna S.",
+        "diagnosis": "Meniscus Injury"
+      },
+      "three": {
+        "title": "Cervical Osteochondrosis & Chronic Headache Treatment",
+        "patient": "Karen M.",
+        "diagnosis": "Cervical Spasm"
+      },
+      "four": {
+        "title": "Posture Realignment & Muscular Imbalance Therapy",
+        "patient": "Elena D.",
+        "diagnosis": "Scoliosis / Posture"
+      },
+      "five": {
+        "title": "Full Shoulder Joint Rehabilitation & Mobility",
+        "patient": "Tigran V.",
+        "diagnosis": "Periarthritis"
+      },
+      "six": {
+        "title": "Spinal Mobility Recovery & Pain Relief",
+        "patient": "David S.",
+        "diagnosis": "Osteochondrosis"
+      }
+    },
+    "modal": {
+      "close": "Close",
+      "bookCta": "Book a Similar Consultation"
+    }
+  },
+  "process": {
+    "title": "How Treatment Works",
+    "stepLabel": "Step {{number}}",
+    "steps": {
+      "consultation": {
+        "title": "Consultation & Diagnostics",
+        "desc": "We evaluate your symptoms and establish personalized goals.",
+        "p1": "Comprehensive biomechanical spine & joint assessment",
+        "p2": "Expert clinical review of MRI / X-ray imaging",
+        "p3": "Pinpointing the true root cause of pain & muscle spasms",
+        "p4": "Clear clinical conclusions during your very first visit",
+        "actionTitle": "Get an Accurate Diagnosis",
+        "actionDesc": "In your initial 60-minute evaluation, we uncover the biomechanical root cause instead of merely masking pain.",
+        "pill": "Personalized attention from day one"
+      },
+      "program": {
+        "title": "Individual Program",
+        "desc": "We create a tailored recovery and treatment plan.",
+        "p1": "Custom decompression protocol matched to your condition",
+        "p2": "Safe, progressive loading schedule tailored to your pace",
+        "p3": "Combined kinesitherapy and therapeutic massage roadmap",
+        "p4": "Transparent course timeline and measurable milestones",
+        "actionTitle": "Get Your Action Plan",
+        "actionDesc": "We fuse your diagnostic findings with evidence-based rehabilitation protocols to build a personalized recovery plan.",
+        "pill": "100% tailored to your body & goals"
+      },
+      "treatment": {
+        "title": "Treatment & Recovery",
+        "desc": "We guide the course of therapy and monitor lasting results.",
+        "p1": "Active decompression sessions on specialized equipment",
+        "p2": "Direct, hands-on specialist supervision at every session",
+        "p3": "Deep stabilizing muscle activation without pain or strain",
+        "p4": "Continuous progress tracking and real-time adjustments",
+        "actionTitle": "Safe Recovery Without Surgery",
+        "actionDesc": "Free from painkiller dependency or invasive procedures — restoring natural, confident, pain-free movement.",
+        "pill": "Direct specialist supervision every step"
+      },
+      "prevention": {
+        "title": "Lasting Results & Prevention",
+        "desc": "We lock in your recovery to prevent recurring pain.",
+        "p1": "Simple, effective home maintenance exercise guide",
+        "p2": "Workplace ergonomics and healthy posture coaching",
+        "p3": "Periodic check-ins to preserve spinal stability",
+        "p4": "Ongoing direct support from your KINEZO care team",
+        "actionTitle": "Stay Pain-Free for Years to Come",
+        "actionDesc": "Our mission goes beyond short-term relief — we build a resilient muscular corset that protects you long term.",
+        "pill": "Unlimited guidance with our care team"
+      }
+    }
+  },
+  "specialist": {
+    "tag": "About Us",
+    "title": "Professionals dedicated to your health",
+    "subtitle": "Our team of skilled professionals is committed to providing personalized, compassionate care focused on your complete recovery and natural mobility.",
+    "feat1Title": "Patient-Centered Care",
+    "feat1Desc": "Putting your comfort and health at the heart of everything we do throughout every stage of recovery.",
+    "feat2Title": "Specialist Doctors",
+    "feat2Desc": "Higher medical education and years of clinical practice in modern kinesitherapy and rehabilitation.",
+    "feat3Title": "Comprehensive & Safe Treatment",
+    "feat3Desc": "Surgery-free and drug-free recovery through active, evidence-based physical movements.",
+    "badgeVideo": "Video Call Support",
+    "openingHours": "Opening Hours",
+    "hoursWeekdays": "Mon – Fri",
+    "hoursSat": "Saturday",
+    "hoursSun": "Sunday",
+    "cta": "View More About Us",
+    "sectionTitle": "About the Specialist",
+    "name": "Dr. Armen Hakobyan",
+    "role": "Physical Therapist, Kinesitherapist",
+    "photoAlt": "Dr. Armen Hakobyan",
+    "leadTag": "Lead Specialist",
+    "expBadge": "12+ Years Exp.",
+    "credentials1": "Yerevan State Medical University (YSMU)",
+    "credentials2": "Internationally Certified Kinesitherapist",
+    "credentials3": "1,500+ successful rehabilitation programs"
+  },
+  "testimonials": {
+    "title": "What Our Patients Say",
+    "items": {
+      "one": {
+        "name": "Ani M.",
+        "case": "Knee injury recovery",
+        "quote": "“After my injury I was able to walk without pain again. Immensely grateful to the entire team!”"
+      },
+      "two": {
+        "name": "Karen S.",
+        "case": "Back pain relief",
+        "quote": "“Remarkable professionalism and care. I felt significant relief after just a few sessions.”"
+      },
+      "three": {
+        "name": "Mariam T.",
+        "case": "Posture correction",
+        "quote": "“After completing posture correction, I noticed a tremendous difference — no more aches, just total ease.”"
+      }
+    }
+  },
+  "faq": {
+    "tag": "FAQ & Help",
+    "title": "Frequently Asked Questions",
+    "watermark": "QUESTIONS & ANSWERS",
+    "subtitle": "Find answers to frequently asked questions or",
+    "contactUsLink": "get in touch with us",
+    "bookVisitLink": "Book a visit →",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "whatsappPrefill": "Hello, I have a question regarding treatment",
+    "anyQuestionTitle": "Have a Question?",
+    "anyQuestionSubtitle": "Our medical specialists are ready to answer any questions about treatments and services.",
+    "inputLabel": "Your Question",
+    "inputPlaceholder": "What would you like to ask...",
+    "phoneLabel": "Phone Number",
+    "phonePlaceholder": "+374 55 123 456",
+    "sendButton": "Send Question",
+    "sentSuccess": "Your question has been sent successfully. We will get back to you shortly.",
+    "specialistOnline": "Specialist Online",
+    "orDirect": "or contact us directly",
+    "callNow": "Call Now",
+    "whatsapp": "WhatsApp",
+    "fastReply": "Fast response",
+    "confidential": "100% Confidential",
+    "items": {
+      "q1": {
+        "question": "When is kinesitherapy recommended?",
+        "answer": "Kinesitherapy is recommended for back pain, herniated discs, osteochondrosis, joint stiffness, and recovery after traumas or surgeries."
+      },
+      "q2": {
+        "question": "How many visits are needed to see results?",
+        "answer": "Noticeable improvement usually appears within 2–3 sessions. A full course of 8–12 sessions is recommended for durable, long-term results."
+      },
+      "q3": {
+        "question": "Is the treatment painful?",
+        "answer": "No. Every exercise and technique is individualized and performed without causing sharp pain, matching each patient’s physical tolerance."
+      },
+      "q4": {
+        "question": "Do you accept health insurance?",
+        "answer": "Yes, we work with all major insurance providers in Armenia and issue all formal documentation needed for reimbursement."
+      },
+      "q5": {
+        "question": "How should I prepare for my first visit?",
+        "answer": "No special preparation is required. We recommend wearing comfortable athletic wear and bringing any prior medical imaging (MRI, X-rays) if available."
+      },
+      "q6": {
+        "question": "Are there any age restrictions?",
+        "answer": "No, our methods are adapted for all ages, from children and teenagers (scoliosis, posture) to seniors seeking joint pain relief."
+      },
+      "q7": {
+        "question": "Is a prior physician referral required?",
+        "answer": "No, a referral is not required. Our rehabilitation specialist will conduct a comprehensive clinical examination during your first visit."
+      },
+      "q8": {
+        "question": "How does kinesitherapy differ from gym training?",
+        "answer": "Kinesitherapy is a medical rehabilitation process guided by clinicians on specialized decompression equipment, avoiding harmful spinal compression."
+      },
+      "q9": {
+        "question": "How long does a single session last?",
+        "answer": "Each individual session lasts around 55–60 minutes, including warm-up, targeted rehabilitation exercises, and guided muscle relaxation."
+      },
+      "q10": {
+        "question": "Can I attend after surgery or an injury?",
+        "answer": "Yes, we provide staged post-surgical and post-injury rehabilitation tailored to your surgeon's recommendations and recovery phase."
+      },
+      "q11": {
+        "question": "What happens during the first diagnostic visit?",
+        "answer": "Your first visit includes a full biomechanical assessment of your spine, joints, and posture, functional testing, and a personalized treatment roadmap."
+      },
+      "q12": {
+        "question": "Do you provide home exercise guidance after the course?",
+        "answer": "Yes, every patient receives a tailored set of safe home exercises and workplace ergonomics tips to maintain long-term results."
+      }
+    }
+  },
+  "booking": {
+    "title": "Ready to restore your freedom of movement?",
+    "subtitle": "Book your appointment now and take the first step towards a healthier, more active life:",
+    "form": {
+      "nameLabel": "Your Name",
+      "namePlaceholder": "Your name",
+      "phoneLabel": "Phone Number",
+      "phonePlaceholder": "+374 ________",
+      "consentLabel": "I consent to the processing of my contact details for callback purposes.",
+      "submit": "Book an Appointment",
+      "submitting": "Submitting...",
+      "successTitle": "Request Sent Successfully",
+      "successMessage": "Thank you! Our administrator will call you shortly to confirm your visit.",
+      "sendAnother": "Send another request",
+      "errors": {
+        "nameRequired": "Please enter your name",
+        "phoneInvalid": "Please enter a valid phone number (+374 XX XXX XXX)",
+        "emailInvalid": "Please enter a valid email address",
+        "consentRequired": "Consent is required",
+        "submitFailed": "An error occurred. Please try again."
+      }
+    }
+  },
+  "appointment": {
+    "tag": "Professional Approach",
+    "title": "KINEZO is committed to delivering maximum recovery results",
+    "introText": "We believe everyone deserves an active life free from pain. At KINEZO Center, every patient receives dedicated attention and evidence-based rehabilitation care.",
+    "feat1Num": "01",
+    "feat1Title": "Experience and Expertise",
+    "feat1Desc": "KINEZO is a leading rehabilitation clinic founded with a vision to restore spine and joint mobility through targeted natural kinesitherapy.",
+    "feat2Num": "02",
+    "feat2Title": "Personalized Assessment & Plan",
+    "feat2Desc": "Each patient receives an individualized recovery program specifically formulated to eradicate the underlying cause of pain.",
+    "stat1Percent": "95%",
+    "stat1Title": "Evidence-Based Protocols",
+    "stat1Desc": "Equipped with state-of-the-art kinesitherapy rehabilitation devices and international healthcare standards.",
+    "stat2Percent": "98%",
+    "stat2Title": "Clinical Recovery Rate",
+    "stat2Desc": "98% of patients report restored natural mobility and lasting pain resolution upon completing their program.",
+    "trustNote": "All consultations are conducted exclusively by certified specialists.",
+    "form": {
+      "tag": "High Performance Care For You",
+      "title": "Schedule An Appointment",
+      "subtitle": "KINEZO is the leading physical recovery center. Fill out the form and our specialist will contact you within 15 minutes.",
+      "serviceLabel": "Select Service*",
+      "servicePlaceholder": "Choose a service",
+      "service1": "Kinesitherapy & Rehabilitation",
+      "service2": "Spine & Joint Treatment",
+      "service3": "Therapeutic Massage",
+      "service4": "Posture Correction & Scoliosis",
+      "service5": "Initial Diagnostic Consultation",
+      "nameLabel": "Full Name*",
+      "namePlaceholder": "Your Name",
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "example@mail.com",
+      "phoneLabel": "Phone Number*",
+      "phonePlaceholder": "+374 ________",
+      "typeLabel": "Visit Format*",
+      "typeClinic": "In-Clinic (Yerevan)",
+      "typeOnline": "Online Consultation",
+      "dateLabel": "Preferred Date",
+      "datePlaceholder": "Select Date",
+      "timeLabel": "Preferred Time",
+      "timePlaceholder": "Select Time",
+      "availableSlots": "Available Slots",
+      "today": "Today",
+      "clear": "Clear",
+      "notesLabel": "Chief Complaint / Notes",
+      "notesPlaceholder": "e.g. Lower back pain, knee sprain...",
+      "consent": "I agree to the Terms of Use and Privacy Policy",
+      "submit": "Make Appointment",
+      "submitting": "Scheduling...",
+      "successTitle": "Appointment Request Received",
+      "successMessage": "Thank you! Our specialist will reach out to you within 15 minutes.",
+      "sendAnother": "Send another request"
+    }
+  },
+  "footer": {
+    "quickContact": {
+      "tag": "Quick Clinic Contact",
+      "title": "Have questions about treatment? Reach out to us right now",
+      "callNow": "Call Now",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram"
+    },
+    "brandDesc": "KINEZO is a premier kinesitherapy and rehabilitation center dedicated to restoring spinal health and natural mobility through movement.",
+    "linksTitle": "Useful Links",
+    "servicesTitle": "Our Services",
+    "patientsTitle": "For Patients",
+    "hoursTitle": "Opening Hours",
+    "hoursMon": "Monday",
+    "hoursTue": "Tuesday",
+    "hoursWed": "Wednesday",
+    "hoursThu": "Thursday",
+    "hoursFri": "Friday",
+    "hoursSat": "Saturday",
+    "hoursSun": "Sunday",
+    "hoursWeekdayVal": "9am – 8pm",
+    "hoursSatVal": "10am – 6pm",
+    "hoursClosed": "Closed",
+    "needHelp": "Need Help? Book Clinic Visit",
+    "bookVisit": "Make Appointment",
+    "tagline1": "Kinesitherapy and Rehabilitation Center",
+    "tagline2": "A healthier, active life.",
+    "address": "12 Abovyan St, Yerevan (Center)",
+    "phone": "+374 55 123 456",
+    "email": "info@kinezo.am",
+    "socialTitle": "Follow Us",
+    "copyright": "© {{year}} KINEZO Clinic. All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "paymentMethods": "Payment methods:",
+    "adminLink": "Admin Panel"
+  },
+  "symptoms": {
+    "tag": "INTERACTIVE CLINICAL GUIDE",
+    "title": "Where does it hurt? Select your concern",
+    "subtitle": "Choose the area bothering you to immediately see how KINEZO diagnoses, treats, and restores pain-free movement.",
+    "symptomsTitle": "Common Symptoms",
+    "protocolTitle": "How KINEZO Treats It",
+    "firstVisit": "First Visit",
+    "course": "Typical Course",
+    "relief": "First Relief",
+    "bookCta": "Book for This Condition",
+    "askDoctor": "Ask a Specialist",
+    "safetyNote": "All programs are surgery-free and medication-free under direct clinician supervision.",
+    "openDetails": "View details",
+    "closeDetails": "Close",
+    "dragHint": "Drag or click to explore",
+    "items": {
+      "lowerBack": {
+        "shortTitle": "Lower Back & Hernia",
+        "title": "Lower Back Pain, Disc Herniation & Protrusion",
+        "badge": "Most Common",
+        "summary": "Root-cause recovery for lumbar pain caused by prolonged sitting, heavy lifting, or intervertebral disc compression.",
+        "s1": "Lower back ache radiating into the leg or glutes",
+        "s2": "Morning stiffness and difficulty bending forward",
+        "s3": "Numbness or tingling sensations down the leg",
+        "p1": "Targeted spinal decompression to relieve disc pressure",
+        "p2": "Deep core stabilizer activation on specialized rehab equipment",
+        "p3": "Movement mechanics retraining to prevent recurrence",
+        "firstVisitVal": "60 min · 15,000 ֏",
+        "courseVal": "8–12 sessions",
+        "reliefVal": "After 2–3 visits",
+        "serviceId": "spine",
+        "prefillNote": "Lower back pain / disc herniation"
+      },
+      "neck": {
+        "shortTitle": "Neck & Headaches",
+        "title": "Cervical Osteochondrosis & Tension Headaches",
+        "badge": "Desk & Office Strain",
+        "summary": "Relief from chronic neck and shoulder tension, dizziness, and impaired cervical circulation.",
+        "s1": "Neck and occipital pain with restricted head rotation",
+        "s2": "Frequent tension headaches, dizziness, or eye fatigue",
+        "s3": "Tight shoulders or tingling in the fingers",
+        "p1": "Gentle cervical myofascial release and trigger-point relief",
+        "p2": "Targeted exercises to restore cervical mobility and blood flow",
+        "p3": "Personalized desk ergonomics and posture alignment",
+        "firstVisitVal": "60 min · 15,000 ֏",
+        "courseVal": "6–10 sessions",
+        "reliefVal": "After 1–2 visits",
+        "serviceId": "kinesitherapy",
+        "prefillNote": "Neck pain / tension headaches"
+      },
+      "joints": {
+        "shortTitle": "Knee, Shoulder & Joints",
+        "title": "Joint Pain: Knee, Shoulder & Hip Rehabilitation",
+        "badge": "Non-Surgical Care",
+        "summary": "Functional joint recovery for meniscus tears, ligament injuries, osteoarthritis, and shoulder periarthritis.",
+        "s1": "Pain climbing stairs, squatting, or lifting the arm",
+        "s2": "Limited range of motion, clicking, or joint swelling",
+        "s3": "Instability during walking or physical exercise",
+        "p1": "Precise joint range-of-motion and ligament stability testing",
+        "p2": "Zero-impact decompression movements to protect cartilage",
+        "p3": "Strengthening surrounding stabilizer muscles for lasting support",
+        "firstVisitVal": "60 min · 16,000 ֏",
+        "courseVal": "8–12 sessions",
+        "reliefVal": "After 2–4 visits",
+        "serviceId": "spine",
+        "prefillNote": "Joint pain (knee / shoulder / hip)"
+      },
+      "posture": {
+        "shortTitle": "Posture & Scoliosis",
+        "title": "Scoliosis, Kyphosis & Posture Correction",
+        "badge": "Kids & Adults",
+        "summary": "Correcting muscular asymmetry and stabilizing spinal alignment safely at any age.",
+        "s1": "Uneven shoulders or hips, rounded upper back",
+        "s2": "Quick back fatigue while standing or sitting",
+        "s3": "Aching between shoulder blades and chest tightness",
+        "p1": "Comprehensive spinal symmetry and posture diagnostics",
+        "p2": "Personalized asymmetric corrective exercise protocol",
+        "p3": "Deep postural muscle strengthening with visual progress tracking",
+        "firstVisitVal": "60 min · 15,000 ֏",
+        "courseVal": "10–14 sessions",
+        "reliefVal": "After 3–4 visits",
+        "serviceId": "posture",
+        "prefillNote": "Posture correction / scoliosis"
+      },
+      "postOp": {
+        "shortTitle": "Injury & Post-Surgery",
+        "title": "Post-Trauma & Post-Surgical Rehabilitation",
+        "badge": "Phased Protocol",
+        "summary": "Safe, progressive recovery of strength and mobility after fractures, ligament tears, or surgeries.",
+        "s1": "Stiffness and limited motion after cast removal or surgery",
+        "s2": "Muscle weakness and deconditioning in the affected limb",
+        "s3": "Hesitation or lack of confidence returning to full load",
+        "p1": "Safe rehabilitation roadmap aligned with surgeon guidelines",
+        "p2": "Gradual restoration of range of motion and strength",
+        "p3": "Full return of gait, balance, and daily functional independence",
+        "firstVisitVal": "75 min · 18,000 ֏",
+        "courseVal": "10–16 sessions",
+        "reliefVal": "From week one",
+        "serviceId": "kinesitherapy",
+        "prefillNote": "Post-injury / post-surgery rehabilitation"
+      },
+      "sports": {
+        "shortTitle": "Sports Recovery",
+        "title": "Sports Rehabilitation & Muscle Overload",
+        "badge": "Fast Return to Sport",
+        "summary": "Resolving tendon and muscular overload for safer performance and injury prevention.",
+        "s1": "Muscle strains, tendonitis, or persistent fatigue",
+        "s2": "Reduced mobility and recurring micro-injuries",
+        "s3": "Pain during or after training sessions",
+        "p1": "Biomechanical analysis of sport-specific movement patterns",
+        "p2": "Deep therapeutic massage and myofascial recovery",
+        "p3": "Preventive strength conditioning to eliminate re-injury",
+        "firstVisitVal": "60 min · 17,000 ֏",
+        "courseVal": "6–10 sessions",
+        "reliefVal": "After 1–2 visits",
+        "serviceId": "massage",
+        "prefillNote": "Sports recovery / muscular tension"
+      }
+    }
+  },
+  "widgets": {
+    "scrollToTop": "Scroll to top",
+    "quickCall": "Call clinic",
+    "closeToast": "Dismiss notification"
+  },
+  "pwa": {
+    "badge": "KINEZO Mobile App",
+    "title": "Add to Home Screen",
+    "subtitle": "Install KINEZO right on your phone or desktop for instant, one-tap app access without opening a browser.",
+    "iosStep1": "Tap the Share button in Safari",
+    "iosStep2": "Select \"Add to Home Screen\"",
+    "browserStep1": "Open your browser menu (three dots or address bar icon)",
+    "browserStep2": "Choose \"Install App\" or \"Add to Home Screen\"",
+    "gotIt": "Got it",
+    "close": "Close"
+  },
+  "pricing": {
+    "tag": "TRANSPARENT PRICING",
+    "title": "Clear recovery packages with zero hidden fees",
+    "subtitle": "Choose the format that fits your goal — from a single diagnostic session to a full rehabilitation course with meaningful savings.",
+    "insuranceBadge": "Official clinical documentation provided for all insurance reimbursements",
+    "perVisit": "1 visit",
+    "saveLabel": "Save",
+    "popularBadge": "Most Popular",
+    "cta": "Choose Package",
+    "plans": {
+      "diagnostic": {
+        "name": "Initial Assessment",
+        "subtitle": "Ideal for your first visit to uncover the exact root cause of pain",
+        "price": "15,000 ֏",
+        "meta": "60 min · 1 session",
+        "f1": "Deep biomechanical evaluation of spine and joints",
+        "f2": "Detailed review of prior MRI or X-ray imaging",
+        "f3": "First guided decompression trial session",
+        "f4": "Personalized recovery roadmap and clear timeline",
+        "serviceId": "initial",
+        "prefillNote": "Package: Initial Assessment (15,000 ֏)"
+      },
+      "course8": {
+        "name": "Recovery Course",
+        "subtitle": "Complete rehabilitation course to eliminate pain and restore mobility",
+        "price": "108,000 ֏",
+        "oldPrice": "120,000 ֏",
+        "save": "12,000 ֏",
+        "meta": "8 sessions · 13,500 ֏ / visit",
+        "f1": "Initial biomechanical assessment included free",
+        "f2": "8 one-on-one sessions under direct clinician supervision",
+        "f3": "Myofascial release & targeted massage as indicated",
+        "f4": "Mid-course mobility re-evaluation after visit 4",
+        "f5": "Custom home-exercise video blueprint",
+        "serviceId": "kinesitherapy",
+        "prefillNote": "Package: Recovery Course 8 sessions (108,000 ֏)"
+      },
+      "course12": {
+        "name": "Complete Premium Course",
+        "subtitle": "Comprehensive recovery for complex disc hernias, scoliosis, and post-surgery",
+        "price": "150,000 ֏",
+        "oldPrice": "180,000 ֏",
+        "save": "30,000 ֏",
+        "meta": "12 sessions · 12,500 ֏ / visit",
+        "f1": "Full assessment + final comparative progress testing",
+        "f2": "12 personalized kinesitherapy sessions",
+        "f3": "2 complimentary therapeutic massage sessions",
+        "f4": "Priority scheduling & direct specialist messaging",
+        "f5": "6-month preventive program to stop pain recurrence",
+        "serviceId": "spine",
+        "prefillNote": "Package: Complete Premium Course 12 sessions (150,000 ֏)"
+      }
+    }
+  },
+  "location": {
+    "tag": "CLINIC LOCATION & VISIT GUIDE",
+    "title": "How to easily reach KINEZO Center",
+    "subtitle": "Located in the heart of Yerevan with convenient metro access and parking right outside.",
+    "openNow": "Open now",
+    "closedNow": "Currently closed",
+    "addressLabel": "Address",
+    "copyAddress": "Copy",
+    "copiedAddress": "Copied",
+    "openMaps": "Open in Google Maps",
+    "callClinic": "Call Clinic",
+    "landmark1Title": "4 min from Metro",
+    "landmark1Desc": "Short walk up Abovyan St from Republic Square station",
+    "landmark2Title": "Easy Parking",
+    "landmark2Desc": "Street parking available right in front of the clinic",
+    "landmark3Title": "Zero Wait Lines",
+    "landmark3Desc": "All visits are scheduled by exact appointment time",
+    "prepTitle": "What to bring to your first visit",
+    "prep1": "Comfortable athletic wear and clean indoor sneakers",
+    "prep2": "Prior MRI, X-ray, or medical reports (if available)",
+    "prep3": "No prior physician referral is required"
+  },
+  "contactPage": {
+    "tag": "Contact Details",
+    "title": "Contact us",
+    "subtitle": "KINEZO is ready to answer your questions and help you find the right rehabilitation solution.",
+    "getInTouchTitle": "Get in touch",
+    "getInTouchDesc": "Reach out to our clinic through phone, email, messengers, or follow us on social media.",
+    "goToBooking": "Book a Visit",
+    "bookingPrompt": "Looking to reserve a specific date and time?",
+    "phoneLabel": "Call Us",
+    "emailLabel": "Email Us",
+    "copy": "Copy",
+    "writeEmail": "Send Email",
+    "socialsTag": "Social Media",
+    "socialsTitle": "Follow our social media",
+    "socialsSubtitle": "Recovery tips, guided exercises, patient stories, and updates from our clinic.",
+    "messengersTag": "Instant Messaging",
+    "messengersTitle": "Message Us Directly",
+    "messengersSubtitle": "We typically reply within 5–10 minutes during working hours.",
+    "form": {
+      "title": "Send us a message",
+      "nameLabel": "Full Name*",
+      "namePlaceholder": "Your name",
+      "phoneLabel": "Phone*",
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "e.g., Question about services or pricing",
+      "messageLabel": "Message*",
+      "messagePlaceholder": "Write your question or message...",
+      "submit": "Send",
+      "messageRequired": "Please enter your message",
+      "successTitle": "Message sent successfully",
+      "successMessage": "Thank you! Our team will get back to you shortly.",
+      "sendAnother": "Send another message"
+    }
+  }
+}

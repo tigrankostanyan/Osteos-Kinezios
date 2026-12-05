@@ -1,0 +1,15 @@
+module.exports = {
+  SERVICES_ALL_KEY: "kinezo:services:all",
+  SERVICES_TTL: 120,
+  CONSULTATIONS_ALL_KEY: "kinezo:consultations:all",
+  CONSULTATIONS_TTL: 120,
+  TESTIMONIALS_ALL_KEY: "kinezo:testimonials:all",
+  TESTIMONIALS_TTL: 120,
+  FAQS_ALL_KEY: "kinezo:faqs:all",
+  FAQS_TTL: 120,
+  SITE_SETTINGS_KEY: "kinezo:site-settings:data",
+  SITE_SETTINGS_TTL: 60,
+  USERS_ALL_KEY: "users:all",
+  USERS_TTL: 20,
+  MAX_ALL_USERS: 1000,
+};
