@@ -1,6 +1,7 @@
-import { DEFAULT_MEDIA_URLS } from '@/lib/apiClient';
+import { DEFAULT_MEDIA_URLS, resolveMediaUrl } from '@/lib/apiClient';
 
 const kinezoLogo = DEFAULT_MEDIA_URLS.logo;
+const kinezoLogoSm = resolveMediaUrl('/images/site_settings/kinezo-logo-sm.webp');
 
 interface LogoMarkProps {
   className?: string;
@@ -14,13 +15,13 @@ export function LogoMark({
   src,
 }: LogoMarkProps) {
   const resolvedSrc = src || kinezoLogo;
-  const isDefaultLogo = resolvedSrc === '/images/site_settings/kinezo-logo.webp';
+  const isDefaultLogo = resolvedSrc === kinezoLogo;
   return (
     <img
-      src={isDefaultLogo ? '/images/site_settings/kinezo-logo-sm.webp' : resolvedSrc}
+      src={isDefaultLogo ? kinezoLogoSm : resolvedSrc}
       srcSet={
         isDefaultLogo
-          ? '/images/site_settings/kinezo-logo-sm.webp 72w, /images/site_settings/kinezo-logo.webp 128w'
+          ? `${kinezoLogoSm} 72w, ${kinezoLogo} 128w`
           : undefined
       }
       sizes={isDefaultLogo ? '36px' : undefined}

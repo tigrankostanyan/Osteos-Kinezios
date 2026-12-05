@@ -17,7 +17,9 @@ import { Reveal } from '@/components/ui/Reveal';
 import { SOCIAL_LINKS } from '@/data/socialLinks';
 import { usePublicSite } from '@/context/PublicSiteContext';
 import { useScrollToSection } from '@/hooks/useScrollToSection';
-import { apiRequest } from '@/lib/apiClient';
+import { DEFAULT_MEDIA_URLS, apiRequest, resolveMediaUrl } from '@/lib/apiClient';
+
+const HERO_CLINIC_SM = resolveMediaUrl('/images/hero/hero-clinic-sm.webp');
 import { CLINIC_CONTACT } from '@/lib/constants';
 import { formatArmenianPhone } from '@/lib/phoneMask';
 import { isValidArmenianPhone, sanitizeText, validateInquiryInput } from '@/lib/validation';
@@ -131,8 +133,8 @@ export function ContactSection() {
           <img
             src={media.heroClinic || media.aboutClinic}
             srcSet={
-              (media.heroClinic || media.aboutClinic) === '/images/hero/hero-clinic.webp'
-                ? '/images/hero/hero-clinic-sm.webp 704w, /images/hero/hero-clinic.webp 1128w'
+              (media.heroClinic || media.aboutClinic) === DEFAULT_MEDIA_URLS.heroClinic
+                ? `${HERO_CLINIC_SM} 704w, ${DEFAULT_MEDIA_URLS.heroClinic} 1128w`
                 : undefined
             }
             sizes="100vw"

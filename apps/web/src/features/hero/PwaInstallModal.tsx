@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MoreVertical, PlusSquare, Share, Smartphone, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { resolveMediaUrl } from '@/lib/apiClient';
 
 interface PwaInstallModalProps {
   open: boolean;
@@ -55,7 +56,7 @@ export function PwaInstallModal({ open, isIos, onClose }: PwaInstallModalProps) 
             <div className="flex items-center gap-3.5">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f0f9f8] border border-teal-100 shadow-xs overflow-hidden p-1.5">
                 <img
-                  src="/pwa-192x192.png"
+                  src={resolveMediaUrl('/images/site_settings/pwa-192x192.png')}
                   alt="KINEZO"
                   className="h-full w-full object-contain rounded-xl"
                 />

@@ -3,12 +3,17 @@ import { ArrowUpRight, CheckCircle2, Download, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/ui/Container';
 import { Reveal } from '@/components/ui/Reveal';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe';
 import { useScrollToSection } from '@/hooks/useScrollToSection';
 
 import { usePublicSite } from '@/context/PublicSiteContext';
 import { getInitialAvatarStyle } from '@/features/testimonials/avatarStyle';
+import { DEFAULT_MEDIA_URLS, resolveMediaUrl } from '@/lib/apiClient';
+
+const HERO_DOCTOR_SM = resolveMediaUrl('/images/hero/hero-doctor-sm.webp');
+const HERO_CLINIC_SM = resolveMediaUrl('/images/hero/hero-clinic-sm.webp');
 
 const PwaInstallModal = lazy(() =>
   import('@/features/hero/PwaInstallModal').then((m) => ({ default: m.PwaInstallModal }))
@@ -19,7 +24,9 @@ export function Hero() {
   const { settings, media, testimonials } = usePublicSite();
   const isHy = i18n.language === 'hy';
   const scrollToSection = useScrollToSection();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const prefersReducedMotion = useReducedMotionSafe();
+  const enableParallax = isDesktop && !prefersReducedMotion;
   const { isInstalled, isIos, isGuideOpen, triggerInstall, closeGuide } = usePwaInstall();
 
   const reviewStats = useMemo(() => {
@@ -47,7 +54,10 @@ export function Hero() {
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || prefersReducedMotion) return;
+    if (!el || !enableParallax) {
+      if (el) el.style.setProperty('--hero-p', '0');
+      return;
+    }
 
     let current = Math.min(1, Math.max(0, window.scrollY / 380));
     let target = current;
@@ -78,7 +88,7 @@ export function Hero() {
       window.removeEventListener('scroll', onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [prefersReducedMotion]);
+  }, [enableParallax]);
 
   return (
     <section
@@ -99,14 +109,14 @@ export function Hero() {
                 />
                 <div
                   style={
-                    prefersReducedMotion
-                      ? undefined
-                      : {
+                    enableParallax
+                      ? {
                           transform:
                             'translate3d(0, calc(var(--hero-p, 0) * -115px), 0) scale(calc(1 + var(--hero-p, 0) * 0.09))',
                         }
+                      : undefined
                   }
-                  className="absolute right-2 sm:right-8 top-8 sm:top-14 h-[320px] w-[320px] xs:h-[400px] xs:w-[400px] sm:h-[480px] sm:w-[480px] rounded-full bg-[radial-gradient(circle_at_center,#d7eae4_0%,rgba(215,234,228,0.65)_58%,rgba(215,234,228,0)_75%)] pointer-events-none will-change-transform"
+                  className="hidden sm:block absolute sm:right-8 sm:top-14 sm:h-[480px] sm:w-[480px] rounded-full bg-[radial-gradient(circle_at_center,#d7eae4_0%,rgba(215,234,228,0.65)_58%,rgba(215,234,228,0)_75%)] pointer-events-none lg:will-change-transform"
                   aria-hidden="true"
                 />
                 <div
@@ -119,11 +129,11 @@ export function Hero() {
                   <div>
                     <div
                       style={
-                        prefersReducedMotion
-                          ? undefined
-                          : { transform: 'translate3d(0, calc(var(--hero-p, 0) * -58px), 0)' }
+                        enableParallax
+                          ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -58px), 0)' }
+                          : undefined
                       }
-                      className="will-change-transform"
+                      className="lg:will-change-transform"
                     >
                       <h1 className="text-[24px] xs:text-[30px] sm:text-4xl md:text-5xl lg:text-[48px] xl:text-[52px] font-black tracking-[-0.02em] text-[#0c232c] leading-[1.32] sm:leading-[1.34] break-words">
                         <span className="block">
@@ -146,11 +156,11 @@ export function Hero() {
 
                     <div
                       style={
-                        prefersReducedMotion
-                          ? undefined
-                          : { transform: 'translate3d(0, calc(var(--hero-p, 0) * -78px), 0)' }
+                        enableParallax
+                          ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -78px), 0)' }
+                          : undefined
                       }
-                      className="mt-5 xs:mt-6 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full will-change-transform"
+                      className="mt-5 xs:mt-6 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:will-change-transform"
                     >
                       <button
                         type="button"
@@ -181,11 +191,11 @@ export function Hero() {
                 {/* 4 Feature Pill Badges - responsive 1-col on <360px, 2-col on >=360px */}
                 <div
                   style={
-                    prefersReducedMotion
-                      ? undefined
-                      : { transform: 'translate3d(0, calc(var(--hero-p, 0) * -44px), 0)' }
+                    enableParallax
+                      ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -44px), 0)' }
+                      : undefined
                   }
-                  className="mt-5 xs:mt-7 sm:mt-12 grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-2.5 w-full sm:max-w-[350px] lg:max-w-[375px] relative z-20 will-change-transform"
+                  className="mt-5 xs:mt-7 sm:mt-12 grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-2.5 w-full sm:max-w-[350px] lg:max-w-[375px] relative z-20 lg:will-change-transform"
                 >
                   {[
                     isHy ? settings.heroTag1 : t('hero.tag1'),
@@ -204,23 +214,28 @@ export function Hero() {
                 </div>
 
                 {/* Single Responsive Seated Doctor Image (mobile bottom-docked, sm+ right-bottom anchored) */}
-                <div className="relative z-10 mt-5 -mx-4 -mb-4 xs:-mx-6 xs:-mb-6 flex items-end justify-center sm:absolute sm:right-0 sm:bottom-0 sm:top-0 sm:mt-0 sm:mx-0 sm:mb-0 sm:w-[52%] lg:w-[54%] xl:w-[52%] sm:justify-end pointer-events-none select-none overflow-hidden sm:overflow-visible">
+                <div className="relative z-10 mt-6 -mx-4 -mb-4 xs:-mx-6 xs:-mb-6 pt-4 flex items-end justify-center sm:absolute sm:right-0 sm:bottom-0 sm:top-0 sm:mt-0 sm:mx-0 sm:mb-0 sm:pt-0 sm:w-[52%] lg:w-[54%] xl:w-[52%] sm:justify-end pointer-events-none select-none overflow-hidden sm:overflow-visible">
+                  {/* Mobile backdrop circle rising behind the doctor */}
+                  <div
+                    aria-hidden="true"
+                    className="sm:hidden pointer-events-none absolute left-1/2 bottom-[-46px] -translate-x-1/2 h-[310px] w-[310px] xs:h-[365px] xs:w-[365px] rounded-full bg-gradient-to-b from-[#cde5de] via-[#d7ece6] to-[#e4f2ee] ring-1 ring-white/50"
+                  />
                   <img
                     src={media.heroDoctor}
                     srcSet={
-                      media.heroDoctor === '/images/hero/hero-doctor.webp'
-                        ? '/images/hero/hero-doctor-sm.webp 456w, /images/hero/hero-doctor.webp 912w'
+                      media.heroDoctor === DEFAULT_MEDIA_URLS.heroDoctor
+                        ? `${HERO_DOCTOR_SM} 456w, ${DEFAULT_MEDIA_URLS.heroDoctor} 912w`
                         : undefined
                     }
                     sizes={
-                      media.heroDoctor === '/images/hero/hero-doctor.webp'
-                        ? '(max-width: 639px) 236px, (min-width: 1024px) 430px, 340px'
+                      media.heroDoctor === DEFAULT_MEDIA_URLS.heroDoctor
+                        ? '(max-width: 639px) 365px, (min-width: 1024px) 430px, 340px'
                         : undefined
                     }
                     alt={t('hero.photoAlt')}
                     width={912}
                     height={1100}
-                    className="block h-[235px] xs:h-[285px] sm:h-auto sm:max-h-full w-auto max-w-[92%] sm:max-w-full object-contain object-bottom sm:object-right-bottom"
+                    className="relative z-10 block h-[310px] xs:h-[365px] sm:h-auto sm:max-h-full w-auto max-w-[96%] sm:max-w-full object-contain object-bottom sm:object-right-bottom"
                     loading="eager"
                     fetchpriority="high"
                     decoding="async"
@@ -233,11 +248,11 @@ export function Hero() {
           {/* Right Column: 3 Stacked Cards */}
           <div
             style={
-              prefersReducedMotion
-                ? undefined
-                : { transform: 'translate3d(0, calc(var(--hero-p, 0) * -80px), 0)' }
+              enableParallax
+                ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -80px), 0)' }
+                : undefined
             }
-            className="lg:col-span-4 flex flex-col gap-4 sm:gap-6 justify-between will-change-transform"
+            className="lg:col-span-4 flex flex-col gap-4 sm:gap-6 justify-between lg:will-change-transform"
           >
             {/* Card 1: Reviews & Rating Card in Brand Teal (Live from real testimonials) */}
             <Reveal yOffset={30} delay={0.08}>
@@ -310,21 +325,21 @@ export function Hero() {
               <div className="rounded-[26px] xs:rounded-[30px] sm:rounded-[34px] overflow-hidden relative shadow-sm border border-gray-100 flex-1 min-h-[170px] xs:min-h-[190px] sm:min-h-[220px]">
                 <img
                   style={
-                    prefersReducedMotion
-                      ? undefined
-                      : { transform: 'translate3d(0, calc(var(--hero-p, 0) * -36px), 0)' }
+                    enableParallax
+                      ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -36px), 0)' }
+                      : undefined
                   }
                   src={media.heroClinic}
                   srcSet={
-                    media.heroClinic === '/images/hero/hero-clinic.webp'
-                      ? '/images/hero/hero-clinic-sm.webp 704w, /images/hero/hero-clinic.webp 1128w'
+                    media.heroClinic === DEFAULT_MEDIA_URLS.heroClinic
+                      ? `${HERO_CLINIC_SM} 704w, ${DEFAULT_MEDIA_URLS.heroClinic} 1128w`
                       : undefined
                   }
-                  sizes={media.heroClinic === '/images/hero/hero-clinic.webp' ? '(max-width: 1023px) 92vw, 400px' : undefined}
+                  sizes={media.heroClinic === DEFAULT_MEDIA_URLS.heroClinic ? '(max-width: 1023px) 92vw, 400px' : undefined}
                   alt="KINEZO Clinic"
                   width={600}
                   height={400}
-                  className="w-full h-[115%] -mt-[5%] object-cover will-change-transform"
+                  className="w-full h-[115%] -mt-[5%] object-cover lg:will-change-transform"
                   loading="lazy"
                   decoding="async"
                 />

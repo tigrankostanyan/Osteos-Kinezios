@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Outlet } from '@tanstack/react-router';
 import { Header } from '@/components/layout/Header';
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { DeferredSection } from '@/components/ui/DeferredSection';
 import { PublicSiteProvider } from '@/context/PublicSiteContext';
 import { useLenis } from '@/hooks/useLenis';
@@ -43,6 +44,7 @@ export function PublicLayout() {
         <DeferredSection minHeight={480}>
           <Footer />
         </DeferredSection>
+        <MobileBottomNav />
         {showWidgets && (
           <Suspense fallback={null}>
             <FloatingWidgets />

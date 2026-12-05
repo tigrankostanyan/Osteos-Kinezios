@@ -16,6 +16,7 @@
     "faq": "FAQ",
     "booking": "Booking",
     "contact": "Contact",
+    "call": "Call",
     "bookCta": "Book Appointment",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -525,7 +526,8 @@
     "privacy": "Privacy Policy",
     "terms": "Terms & Conditions",
     "paymentMethods": "Payment methods:",
-    "adminLink": "Admin Panel"
+    "adminLink": "Admin Panel",
+    "developedBy": "Developed by"
   },
   "symptoms": {
     "tag": "INTERACTIVE CLINICAL GUIDE",

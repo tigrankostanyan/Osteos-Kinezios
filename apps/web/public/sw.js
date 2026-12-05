@@ -1,5 +1,10 @@
-const CACHE_NAME = 'kinezo-pwa-v1';
-const CORE_ASSETS = ['/', '/manifest.webmanifest', '/pwa-192x192.png', '/pwa-512x512.png'];
+const CACHE_NAME = 'kinezo-pwa-v2';
+const CORE_ASSETS = [
+  '/',
+  '/manifest.webmanifest',
+  '/images/site_settings/pwa-192x192.png',
+  '/images/site_settings/pwa-512x512.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

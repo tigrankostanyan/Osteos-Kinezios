@@ -34,7 +34,7 @@ export function Footer() {
         telegramHref={telegramHref}
       />
 
-      <div className="relative overflow-hidden bg-[#071113] text-white pt-14 sm:pt-16 pb-24 md:pb-12 border-t border-white/[0.08]">
+      <div className="relative overflow-hidden bg-[#071113] text-white pt-14 sm:pt-16 pb-28 md:pb-12 border-t border-white/[0.08]">
         {/* Subtle Diffused Center + Side Brand Teal Ambient Glows (pure radial-gradients) */}
         <div
           aria-hidden="true"
@@ -103,6 +103,20 @@ export function Footer() {
                 </span>
               </div>
             </div>
+          </div>
+
+          <div className="mt-4 pt-4 border-t border-white/[0.06] flex items-center justify-center text-xs text-gray-400">
+            <span>
+              {t('footer.developedBy')}{' '}
+              <a
+                href="https://myitsoft.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#02B0AF] hover:text-[#2fd3d2] transition-colors"
+              >
+                My IT Soft Company
+              </a>
+            </span>
           </div>
         </Container>
       </div>
