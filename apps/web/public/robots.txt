@@ -5,3 +5,5 @@ Disallow: /login
 Disallow: /api/
 Disallow: /_server/
 
+Sitemap: https://www.osteos.am/sitemap.xml
+
