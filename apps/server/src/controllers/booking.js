@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const DB = require("../models");
 const AppError = require("../utils/appError");
 const catchAsync = require("../utils/catchAsync");
+const { notifyNewBooking } = require("../utils/notify");
 
 const { Booking, ClinicService } = DB.models;
 
@@ -58,7 +59,8 @@ function formatBooking(row, includeNotes = true) {
 
 async function resolveServiceTitle(serviceId) {
   if (DEFAULT_SERVICE_TITLES[serviceId]) return DEFAULT_SERVICE_TITLES[serviceId];
-  const found = await ClinicService.findOne({ where: { slug: serviceId } }).catch(() => null);
+  const where = /^\d+$/.test(serviceId) ? { id: Number(serviceId) } : { slug: serviceId };
+  const found = await ClinicService.findOne({ where }).catch(() => null);
   return found ? found.title : serviceId;
 }
 
@@ -108,6 +110,9 @@ exports.createPublicBooking = catchAsync(async (req, res) => {
   }
   const payload = await buildBookingPayload(body, { requireConsent: true });
   const created = await Booking.create(payload);
+  notifyNewBooking(formatBooking(created, true)).catch((err) => {
+    console.error("[booking] Notification dispatch failed:", err?.message || err);
+  });
   res.status(201).json({ status: "success", ok: true, id: created.id });
 });
 

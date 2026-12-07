@@ -168,7 +168,7 @@ export function CustomDatePicker({
       {isOpen && (
         <div
           className={cn(
-            'absolute left-0 right-0 sm:left-auto sm:right-0 z-50 w-full sm:w-72 max-w-[288px] rounded-2xl bg-white p-3 xs:p-4 shadow-[0_16px_40px_rgba(0,0,0,0.16)] border border-gray-150 select-none',
+            'absolute left-0 right-0 sm:left-0 sm:right-auto z-50 w-full sm:w-72 max-w-[288px] rounded-2xl bg-white p-3 xs:p-4 shadow-[0_16px_40px_rgba(0,0,0,0.16)] border border-gray-150 select-none',
             openUpwards ? 'bottom-full mb-2' : 'top-full mt-1.5'
           )}
         >

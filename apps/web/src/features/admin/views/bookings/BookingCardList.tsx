@@ -1,32 +1,18 @@
-import { Calendar, CheckCircle2, Clock, MapPin, Phone, Trash2, Video } from 'lucide-react';
+import { Calendar, Check, CheckCircle2, Clock, Mail, Phone, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AdminBadge } from '@/features/admin/components/ui/AdminBadge';
-import { AdminSelect, type AdminSelectOption } from '@/features/admin/components/ui/AdminFormField';
 import type {
   AdminBookingItem,
   AdminInquiryItem,
   BookingStatus,
 } from '@/features/admin/types';
-import { DEFAULT_MEDIA_URLS } from '@/lib/apiClient';
 
-const patient1Img = DEFAULT_MEDIA_URLS.testimonials.patient1;
-
-const STATUS_META: Record<
-  BookingStatus,
-  { label: string; tone: 'amber' | 'teal' | 'emerald' | 'rose' }
-> = {
-  pending: { label: 'Սպասվող', tone: 'amber' },
-  confirmed: { label: 'Հաստատված', tone: 'teal' },
-  completed: { label: 'Ավարտված', tone: 'emerald' },
-  cancelled: { label: 'Չեղարկված', tone: 'rose' },
-};
-
-const BOOKING_STATUS_OPTIONS: ReadonlyArray<AdminSelectOption> = [
-  { value: 'pending', label: 'Սպասվող', dotColor: '#f59e0b' },
-  { value: 'confirmed', label: 'Հաստատված', dotColor: '#02B0AF' },
-  { value: 'completed', label: 'Ավարտված', dotColor: '#10b981' },
-  { value: 'cancelled', label: 'Չեղարկված', dotColor: '#f43f5e' },
-];
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+}
 
 interface BookingCardListProps {
   section: 'appointments' | 'inquiries';
@@ -59,35 +45,51 @@ export function BookingCardList({
           className="grid grid-cols-1 gap-3.5"
         >
           {filteredBookings.map((item) => {
-            const meta = STATUS_META[item.status];
+            const isViewed = item.status !== 'pending';
             return (
               <div
                 key={item.id}
                 className="rounded-[24px] bg-white p-4 xs:p-5 border border-slate-200/75 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-3 xs:gap-3.5 min-w-0">
-                  <img
-                    src={item.avatar || patient1Img}
-                    alt={item.name}
-                    className="h-10 w-10 xs:h-11 xs:w-11 rounded-full object-cover border border-slate-200 shrink-0"
-                  />
+                  <div
+                    className={`h-10 w-10 xs:h-11 xs:w-11 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 border ${
+                      isViewed
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+                        : 'bg-[#02B0AF]/10 text-[#007675] border-[#02B0AF]/25'
+                    }`}
+                  >
+                    {getInitials(item.name)}
+                  </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-black text-[#112327]">{item.name}</span>
-                      <AdminBadge label={meta.label} tone={meta.tone} />
+                      <AdminBadge
+                        label={isViewed ? 'Դիտված' : 'Նոր'}
+                        tone={isViewed ? 'emerald' : 'amber'}
+                      />
                       <span className="text-[11px] font-bold text-slate-400">
                         {item.serviceCode}
                       </span>
                     </div>
                     <div className="mt-1 text-xs font-bold text-[#02B0AF]">{item.serviceTitle}</div>
                     {item.notes && (
-                      <p className="mt-1 text-xs text-slate-500 line-clamp-1">Նշում՝ {item.notes}</p>
+                      <p className="mt-1 text-xs text-slate-500">Նշում՝ {item.notes}</p>
                     )}
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] font-semibold text-slate-500">
-                      <span className="inline-flex items-center gap-1">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11.5px] font-semibold text-slate-500">
+                      <a
+                        href={`tel:${item.phone.replace(/\s+/g, '')}`}
+                        className="inline-flex items-center gap-1 hover:text-[#007675] transition-colors"
+                      >
                         <Phone className="h-3.5 w-3.5 text-[#02B0AF]" />
                         {item.phone}
-                      </span>
+                      </a>
+                      {item.email && (
+                        <span className="inline-flex items-center gap-1">
+                          <Mail className="h-3.5 w-3.5 text-slate-400" />
+                          {item.email}
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5 text-slate-400" />
                         {item.date}
@@ -96,28 +98,25 @@ export function BookingCardList({
                         <Clock className="h-3.5 w-3.5 text-slate-400" />
                         {item.time}
                       </span>
-                      <span className="inline-flex items-center gap-1">
-                        {item.visitType === 'online' ? (
-                          <Video className="h-3.5 w-3.5 text-violet-500" />
-                        ) : (
-                          <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                        )}
-                        {item.visitType === 'online' ? 'Առցանց' : 'Կլինիկայում'}
-                      </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-end gap-2 self-end lg:self-center shrink-0 w-full xs:w-auto pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-                  <AdminSelect
-                    variant="pill"
-                    value={item.status}
-                    options={BOOKING_STATUS_OPTIONS}
-                    onValueChange={(next) =>
-                      onUpdateBookingStatus(item.id, next as BookingStatus)
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateBookingStatus(item.id, isViewed ? 'pending' : 'completed')
                     }
-                    className="flex-1 xs:flex-none"
-                  />
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer border ${
+                      isViewed
+                        ? 'border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-700'
+                        : 'border-[#02B0AF] bg-[#02B0AF] text-white hover:bg-[#009695]'
+                    }`}
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    <span>{isViewed ? 'Չդիտված' : 'Նշել որպես դիտված'}</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => onDeleteBooking(item.id)}

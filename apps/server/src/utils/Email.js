@@ -12,19 +12,62 @@ class Email {
     this.to = user.email;
     this.url = url;
     this.data = data;
-    const fromName = process.env.EMAIL_FROM_NAME || "Plus-Minus";
-    const fromEmail =
-      process.env.EMAIL_FROM_EMAIL || process.env.EMAIL_USERNAME;
-    if (!fromEmail) {
+    this.fromName = process.env.EMAIL_FROM_NAME || "Plus-Minus";
+    this.fromEmail =
+      process.env.EMAIL_FROM_EMAIL ||
+      process.env.RESEND_FROM_EMAIL ||
+      process.env.EMAIL_USERNAME ||
+      (Email.isResendConfigured() ? "onboarding@resend.dev" : "");
+    if (!this.fromEmail) {
       throw new Error("EMAIL_FROM_EMAIL is not defined");
     }
-    this.from = `${fromName} <${fromEmail}>`;
+    this.from = `${this.fromName} <${this.fromEmail}>`;
+  }
+
+  static isResendConfigured() {
+    return Boolean(process.env.RESEND_API_KEY);
+  }
+
+  static isSmtpConfigured() {
+    return Boolean(process.env.EMAIL_USERNAME && process.env.EMAIL_PASSWORD);
   }
 
   static isConfigured() {
-    return Boolean(
-      process.env.EMAIL_USERNAME && process.env.EMAIL_PASSWORD,
-    );
+    return Email.isResendConfigured() || Email.isSmtpConfigured();
+  }
+
+  async sendViaResend({ to, subject, html, text }) {
+    const apiKey = process.env.RESEND_API_KEY;
+    const payload = {
+      from: this.from,
+      to: [to],
+      subject,
+      html,
+      text,
+    };
+
+    const fetchOptions = {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    };
+    if (
+      typeof AbortSignal !== "undefined" &&
+      typeof AbortSignal.timeout === "function"
+    ) {
+      fetchOptions.signal = AbortSignal.timeout(15000);
+    }
+
+    const res = await fetch("https://api.resend.com/emails", fetchOptions);
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(
+        `Resend API error (${res.status}): ${body || res.statusText}`,
+      );
+    }
   }
 
   newTransport() {
@@ -60,7 +103,7 @@ class Email {
     if (!Email.isConfigured()) {
       if (process.env.NODE_ENV === "production") {
         throw new AppError(
-          "Էլ․ փոստի ուղարկման ծառայությունը (SMTP) կարգավորված չէ սերվերում։",
+          "Էլ․ փոստի ուղարկման ծառայությունը կարգավորված չէ սերվերում։",
           503,
           "EMAIL_NOT_CONFIGURED",
         );
@@ -74,12 +117,19 @@ class Email {
       return { deliveredVia: "console" };
     }
 
+    const text = htmlToText(html);
+
+    if (Email.isResendConfigured()) {
+      await this.sendViaResend({ to: this.to, subject, html, text });
+      return { deliveredVia: "resend" };
+    }
+
     const mailOptions = {
       from: this.from,
       to: this.to,
       subject,
       html,
-      text: htmlToText(html),
+      text,
     };
     await this.newTransport().sendMail(mailOptions);
     return { deliveredVia: "email" };

@@ -10,6 +10,15 @@ const { serializeFiles, findFileUrl } = require("../utils/fileDto");
 const { encryptPii } = require("../lib/piiCrypto");
 const { SITE_SETTINGS_KEY, SITE_SETTINGS_TTL } = require("../constants/cache");
 const { isDbUnavailableError } = require("../utils/dbUnavailable");
+const {
+  getNotificationConfig,
+  parseStoredConfig,
+  serializeConfigForStorage,
+  toPublicAdminConfig,
+  invalidateNotificationConfigCache,
+  sendTestNotification,
+  formatTelegramError,
+} = require("../utils/notify");
 
 const PUBLIC_SETTING_KEYS = new Set([
   // Brand & Contacts
@@ -276,4 +285,124 @@ exports.deleteSiteMedia = catchAsync(async (req, res) => {
   });
   await cache.del(SITE_SETTINGS_KEY);
   res.status(200).json({ status: "success" });
+});
+
+exports.getNotificationSettings = catchAsync(async (req, res) => {
+  const config = await getNotificationConfig(true);
+  const pub = toPublicAdminConfig(config);
+  res.status(200).json({
+    status: "success",
+    notifications: {
+      ...pub,
+      telegram: {
+        ...pub.telegram,
+        botToken: config.telegram.botToken || "",
+      },
+    },
+  });
+});
+
+exports.updateNotificationSettings = catchAsync(async (req, res) => {
+  const body = req.body || {};
+  const tgInput = body.telegram || {};
+
+  const updated = await runInTransaction(async (t) => {
+    const setting = await loadSiteSetting(t, false);
+    const current = parseStoredConfig(setting.notificationSettings);
+
+    const nextBotToken =
+      typeof tgInput.botToken === "string"
+        ? tgInput.botToken.trim()
+        : current.telegram.botToken;
+
+    const nextChatId =
+      typeof tgInput.chatId === "string" ? tgInput.chatId.trim() : current.telegram.chatId;
+
+    const nextEnabled =
+      typeof tgInput.enabled === "boolean" ? tgInput.enabled : current.telegram.enabled;
+
+    const nextConfig = {
+      ...current,
+      adminBaseUrl:
+        typeof body.adminBaseUrl === "string" && body.adminBaseUrl.trim()
+          ? body.adminBaseUrl.trim()
+          : current.adminBaseUrl,
+      telegram: {
+        enabled: nextEnabled,
+        botToken: nextBotToken,
+        chatId: nextChatId,
+      },
+    };
+
+    const serialized = serializeConfigForStorage(nextConfig);
+    await setting.update({ notificationSettings: serialized }, { transaction: t });
+    await t.commit();
+    const pub = toPublicAdminConfig(nextConfig);
+    return {
+      ...pub,
+      telegram: {
+        ...pub.telegram,
+        botToken: nextConfig.telegram.botToken || "",
+      },
+    };
+  });
+
+  invalidateNotificationConfigCache();
+  res.status(200).json({
+    status: "success",
+    notifications: updated,
+  });
+});
+
+exports.detectTelegramChatId = catchAsync(async (req, res) => {
+  const config = await getNotificationConfig(true);
+  const token = String(req.body?.botToken || config.telegram.botToken || "").trim();
+  if (!token) {
+    throw new AppError("Նախ մուտքագրեք Telegram Bot Token-ը", 400);
+  }
+  const resp = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=15`, {
+    signal: AbortSignal.timeout(8000),
+  });
+  const data = await resp.json().catch(() => null);
+  if (!resp.ok || !data?.ok) {
+    throw new AppError(
+      formatTelegramError(resp.status, data?.description),
+      400,
+    );
+  }
+  const updates = Array.isArray(data.result) ? data.result : [];
+  let chat = null;
+  for (let i = updates.length - 1; i >= 0; i -= 1) {
+    const u = updates[i];
+    const candidate =
+      u?.message?.chat ||
+      u?.channel_post?.chat ||
+      u?.my_chat_member?.chat ||
+      u?.edited_message?.chat;
+    if (candidate?.id !== undefined) {
+      chat = candidate;
+      break;
+    }
+  }
+  if (!chat) {
+    throw new AppError(
+      "Չգտնվեց ոչ մի հաղորդագրություն։ Բացեք Ձեր բոտը Telegram-ում, սեղմեք Start (կամ գրեք մի բառ) ու նորից փորձեք։",
+      404,
+    );
+  }
+  res.status(200).json({
+    status: "success",
+    chatId: String(chat.id),
+    chatTitle: chat.title || [chat.first_name, chat.last_name].filter(Boolean).join(" ") || chat.username || "",
+  });
+});
+
+exports.testNotificationSettings = catchAsync(async (req, res) => {
+  const channel = String(req.body?.channel || "telegram").trim().toLowerCase();
+  try {
+    const result = await sendTestNotification(channel);
+    res.status(200).json({ status: "success", result });
+  } catch (err) {
+    throw new AppError(err?.message || "Թեստային ծանուցումը ձախողվեց", 400);
+  }
 });

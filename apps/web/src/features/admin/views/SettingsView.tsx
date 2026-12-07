@@ -7,6 +7,7 @@ import type { AdminSiteSettings } from '@/features/admin/types';
 import { ContactsSettingsCard } from './settings/ContactsSettingsCard';
 import { SpecialistAndContactsModals } from './settings/SpecialistAndContactsModals';
 import { SpecialistSettingsCard } from './settings/SpecialistSettingsCard';
+import { TelegramNotificationCard } from './settings/TelegramNotificationCard';
 
 type EditModalType = 'specialist' | 'contacts' | null;
 
@@ -169,6 +170,8 @@ export function SettingsView() {
           </button>
         }
       />
+
+      <TelegramNotificationCard />
 
       <TwoFactorSetupCard />
 

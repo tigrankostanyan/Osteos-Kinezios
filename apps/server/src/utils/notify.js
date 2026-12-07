@@ -175,6 +175,33 @@ function buildAdminOrderUrl(orderNumber, adminBaseUrl) {
 
 const TELEGRAM_BOT_TOKEN_RE = /^\d{5,20}:[A-Za-z0-9_-]{20,128}$/;
 
+function formatTelegramError(status, description = "") {
+  const desc = String(description || "").trim();
+  const lower = desc.toLowerCase();
+
+  if (lower.includes("webhook is active") || lower.includes("deletewebhook")) {
+    return "Այս բոտի վրա արդեն ակտիվ webhook է միացված, ուստի ավտոմատ որոնումը չի աշխատում։ Ստեղծեք առանձին նոր բոտ @BotFather-ում կամ ձեռքով մուտքագրեք Ձեր անձնական Chat ID-ն (@userinfobot-ից)։";
+  }
+  if (lower.includes("bot can't send messages to bots")) {
+    return "Chat ID դաշտում մուտքագրված է բոտի սեփական ID-ն։ Բոտը չի կարող նամակ ուղարկել ինքն իրեն․ մուտքագրեք Ձեր անձնական Telegram ID-ն (կարող եք ստանալ @userinfobot-ից) կամ խմբի/ալիքի ID-ն։";
+  }
+  if (lower.includes("chat not found")) {
+    return "Նշված Chat ID-ն չի գտնվել։ Համոզվեք, որ ID-ն ճիշտ է, և Telegram-ում բացել եք բոտը ու սեղմել Start։";
+  }
+  if (lower.includes("bot was blocked by the user")) {
+    return "Բոտը արգելափակված է Ձեր Telegram-ում։ Ապաարգելափակեք բոտը, սեղմեք Start և նորից փորձեք։";
+  }
+  if (lower.includes("can't initiate conversation")) {
+    return "Նախ բացեք Ձեր բոտը Telegram-ում և սեղմեք Start, ապա նորից փորձեք։";
+  }
+  if (status === 401 || lower.includes("unauthorized") || (status === 404 && lower === "not found")) {
+    return "Telegram Bot Token-ը սխալ է կամ անվավեր։ Ստուգեք թոքենը @BotFather-ում։";
+  }
+  return desc
+    ? `Telegram սխալ (${status})՝ ${desc}`
+    : `Telegram-ի հետ կապի սխալ (${status})։`;
+}
+
 async function sendTelegramMessage(text, options = {}) {
   const token = (options.botToken || process.env.TELEGRAM_BOT_TOKEN || "").trim();
   const chatId = (options.chatId || process.env.TELEGRAM_CHAT_ID || "").trim();
@@ -182,7 +209,11 @@ async function sendTelegramMessage(text, options = {}) {
     return { skipped: true, reason: "not_configured" };
   }
   if (!TELEGRAM_BOT_TOKEN_RE.test(token)) {
-    throw new Error("Invalid Telegram bot token format");
+    throw new Error("Telegram Bot Token-ի ձևաչափը սխալ է (պետք է լինի 123456789:AAH... տեսքով)։");
+  }
+  const botId = token.split(":")[0];
+  if (chatId === botId) {
+    throw new Error(formatTelegramError(403, "Forbidden: bot can't send messages to bots"));
   }
 
   const body = {
@@ -197,7 +228,7 @@ async function sendTelegramMessage(text, options = {}) {
       inline_keyboard: [
         [
           {
-            text: "📦 Բացել պատվերը ադմինում",
+            text: options.buttonText || "📋 Բացել ադմինում",
             url: options.orderUrl,
           },
         ],
@@ -214,8 +245,7 @@ async function sendTelegramMessage(text, options = {}) {
 
   if (!res.ok) {
     const errPayload = await res.json().catch(() => null);
-    const detail = errPayload?.description ? `: ${errPayload.description}` : "";
-    throw new Error(`Telegram API ${res.status}${detail}`);
+    throw new Error(formatTelegramError(res.status, errPayload?.description));
   }
   return { deliveredVia: "telegram" };
 }
@@ -417,25 +447,70 @@ async function notifyNewOrder(order) {
   }
 }
 
+function buildAdminDashboardUrl(adminBaseUrl) {
+  const origin =
+    normalizeBaseUrl(adminBaseUrl) ||
+    normalizeBaseUrl(process.env.ADMIN_URL || process.env.FRONTEND_URL || process.env.CLIENT_URL || "");
+  if (!origin) return "";
+  return `${origin}/admin`;
+}
+
+function formatBookingTelegramText(booking, adminUrl) {
+  return [
+    `🗓 <b>Նոր գրանցում կայքից</b>`,
+    `━━━━━━━━━━━━━━━━`,
+    `👤 <b>Անուն՝</b> ${escape(booking.name || "-")}`,
+    `📞 <b>Հեռախոս՝</b> <a href="tel:${escape((booking.phone || "").replace(/\s+/g, ""))}">${escape(booking.phone || "-")}</a>`,
+    booking.email ? `✉️ <b>Էլ. փոստ՝</b> ${escape(booking.email)}` : "",
+    `🏥 <b>Ծառայություն՝</b> ${escape(booking.serviceTitle || booking.serviceId || "-")}`,
+    `📅 <b>Օր՝</b> ${escape(booking.date || "Առաջիկա օր")}`,
+    `⏰ <b>Ժամ՝</b> ${escape(booking.time || "Համաձայնեցմամբ")}`,
+    booking.notes ? `📝 <b>Նշումներ՝</b> ${escape(booking.notes)}` : "",
+    booking.serviceCode ? `🔖 <b>Կոդ՝</b> <code>${escape(booking.serviceCode)}</code>` : "",
+    adminUrl ? `\n🔗 <a href="${escape(adminUrl)}">Բացել ադմին վահանակը</a>` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+async function notifyNewBooking(booking) {
+  if (!booking) return;
+
+  const config = await getNotificationConfig();
+  const adminUrl = buildAdminDashboardUrl(config.adminBaseUrl);
+
+  if (config.telegram.enabled && config.telegram.botToken && config.telegram.chatId) {
+    sendTelegramMessage(formatBookingTelegramText(booking, adminUrl), {
+      botToken: config.telegram.botToken,
+      chatId: config.telegram.chatId,
+      orderUrl: adminUrl,
+      buttonText: "📋 Բացել գրանցումը ադմինում",
+    }).catch((err) => {
+      console.error("[notify] Telegram booking notification failed:", err.message);
+    });
+  }
+}
+
 async function sendTestNotification(channel) {
   const config = await getNotificationConfig(true);
-  const ordersUrl = buildAdminOrderUrl("", config.adminBaseUrl);
+  const adminUrl = buildAdminDashboardUrl(config.adminBaseUrl);
 
   if (channel === "telegram") {
     if (!config.telegram.botToken || !config.telegram.chatId) {
       throw new Error("Խնդրում ենք լրացնել Telegram Bot Token-ը և Chat ID-ն և պահպանել։");
     }
     const text = [
-      "✅ <b>Plus-Minus · Թեստային ծանուցում</b>",
-      "Telegram ինտեգրացիան հաջողությամբ միացված է։ Նոր պատվերները միանգամից կգան այստեղ։",
-      ordersUrl ? `\n🔗 <a href="${escape(ordersUrl)}">Բացել պատվերների ցանկը</a>\n${escape(ordersUrl)}` : "",
+      "✅ <b>KINEZO · Թեստային ծանուցում</b>",
+      "Telegram ինտեգրացիան հաջողությամբ միացված է։ Կայքում նոր գրանցում լինելուն պես ծանուցումը միանգամից կգա այստեղ։",
+      adminUrl ? `\n🔗 <a href="${escape(adminUrl)}">Բացել ադմին վահանակը</a>` : "",
     ]
       .filter(Boolean)
       .join("\n");
     return sendTelegramMessage(text, {
       botToken: config.telegram.botToken,
       chatId: config.telegram.chatId,
-      orderUrl: ordersUrl,
+      orderUrl: adminUrl,
+      buttonText: "📋 Բացել ադմին վահանակը",
     });
   }
 
@@ -447,9 +522,9 @@ async function sendTestNotification(channel) {
       throw new Error("Խնդրում ենք լրացնել WhatsApp-ի տվյալները և պահպանել։");
     }
     const text = [
-      "✅ *Plus-Minus · Թեստային ծանուցում*",
-      "WhatsApp ինտեգրացիան հաջողությամբ միացված է։ Նոր պատվերները միանգամից կգան այստեղ։",
-      ordersUrl ? `\n🔗 Պատվերների ցանկ՝\n${ordersUrl}` : "",
+      "✅ *KINEZO · Թեստային ծանուցում*",
+      "WhatsApp ինտեգրացիան հաջողությամբ միացված է։ Նոր գրանցումները միանգամից կգան այստեղ։",
+      adminUrl ? `\n🔗 Ադմին վահանակ՝\n${adminUrl}` : "",
     ]
       .filter(Boolean)
       .join("\n");
@@ -461,9 +536,11 @@ async function sendTestNotification(channel) {
 
 module.exports = {
   notifyNewOrder,
+  notifyNewBooking,
   sendTelegramMessage,
   sendWhatsAppMessage,
   sendTestNotification,
+  formatTelegramError,
   getNotificationConfig,
   parseStoredConfig,
   serializeConfigForStorage,

@@ -86,7 +86,7 @@ export function validateBookingInput(
       : typeof raw.serviceId === 'string'
         ? raw.serviceId
         : '';
-  const serviceId = ALLOWED_BOOKING_SERVICES.has(rawService) ? rawService : '';
+  const serviceId = sanitizeText(rawService, 80);
   const visitType: 'clinic' | 'online' =
     typeof raw.visitType === 'string' && ALLOWED_VISIT_TYPES.has(raw.visitType)
       ? (raw.visitType as 'clinic' | 'online')

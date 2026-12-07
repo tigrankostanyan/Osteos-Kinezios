@@ -26,8 +26,7 @@ export function BookingFormCard() {
   const [service, setService] = useState('kinesitherapy');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('+374 ');
-  const [visitType, setVisitType] = useState('clinic');
+  const [phone, setPhone] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [notes, setNotes] = useState('');
@@ -71,11 +70,6 @@ export function BookingFormCard() {
     return [...fromDb, ...missingDefaults];
   }, [services, isHy, t]);
 
-  const visitTypeOptions = [
-    { value: 'clinic', label: t('appointment.form.typeClinic') },
-    { value: 'online', label: t('appointment.form.typeOnline') },
-  ];
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -107,7 +101,7 @@ export function BookingFormCard() {
         name: cleanName,
         email: cleanEmail || undefined,
         phone,
-        visitType,
+        visitType: 'clinic',
         date: date || undefined,
         time: time || undefined,
         notes: cleanNotes || undefined,
@@ -115,7 +109,7 @@ export function BookingFormCard() {
         honeypot,
       });
       setIsSuccess(true);
-      notify.success(t('booking.success.title'));
+      notify.success(t('appointment.form.successTitle'));
     } catch (err) {
       notify.error(err, { fallback: t('booking.form.errors.submitFailed') });
     } finally {
@@ -127,8 +121,7 @@ export function BookingFormCard() {
     setService('kinesitherapy');
     setName('');
     setEmail('');
-    setPhone('+374 ');
-    setVisitType('clinic');
+    setPhone('');
     setDate('');
     setTime('');
     setNotes('');
@@ -144,7 +137,7 @@ export function BookingFormCard() {
           {isSuccess ? (
             <BookingSuccessView onReset={handleReset} />
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
               <div className="text-center pb-2">
                 <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#007675]">
                   {t('appointment.form.tag')}
@@ -169,6 +162,9 @@ export function BookingFormCard() {
               </div>
 
               <div>
+                <label className="block text-[11.5px] font-bold text-slate-700 mb-1.5 ml-0.5">
+                  {t('appointment.form.serviceLabel')}
+                </label>
                 <CustomSelect
                   value={service}
                   onChange={setService}
@@ -178,21 +174,52 @@ export function BookingFormCard() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-                    <User className="h-4 w-4" />
+                <div>
+                  <label className="block text-[11.5px] font-bold text-slate-700 mb-1.5 ml-0.5">
+                    {t('appointment.form.nameLabel')}
+                  </label>
+                  <div className="relative">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value.slice(0, 80))}
+                      placeholder={t('appointment.form.namePlaceholder')}
+                      className="w-full h-11 rounded-xl bg-gray-50/90 pl-9 pr-3 text-xs sm:text-[13px] text-gray-800 border border-gray-200/80 focus:border-[#02B0AF] focus:bg-white focus:outline-none transition-colors"
+                    />
                   </div>
-                  <input
-                    type="text"
-                    maxLength={80}
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value.slice(0, 80))}
-                    placeholder={t('appointment.form.namePlaceholder')}
-                    className="w-full h-11 rounded-xl bg-gray-50/90 pl-9 pr-3 text-xs sm:text-[13px] text-gray-800 border border-gray-200/80 focus:border-[#02B0AF] focus:bg-white focus:outline-none transition-colors"
-                  />
                 </div>
 
+                <div>
+                  <label className="block text-[11.5px] font-bold text-slate-700 mb-1.5 ml-0.5">
+                    {t('appointment.form.phoneLabel')}
+                  </label>
+                  <div className="relative">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                      <Phone className="h-4 w-4" />
+                    </div>
+                    <input
+                      type="tel"
+                      inputMode="tel"
+                      maxLength={18}
+                      autoComplete="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(formatArmenianPhone(e.target.value))}
+                      placeholder="+374 98 123 456"
+                      className="w-full h-11 rounded-xl bg-gray-50/90 pl-9 pr-3 text-xs sm:text-[13px] text-gray-800 border border-gray-200/80 focus:border-[#02B0AF] focus:bg-white focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11.5px] font-bold text-slate-700 mb-1.5 ml-0.5">
+                  {t('appointment.form.emailLabel')}
+                </label>
                 <div className="relative">
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
                     <Mail className="h-4 w-4" />
@@ -210,51 +237,35 @@ export function BookingFormCard() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-                    <Phone className="h-4 w-4" />
-                  </div>
-                  <input
-                    type="tel"
-                    maxLength={16}
-                    autoComplete="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(formatArmenianPhone(e.target.value))}
-                    placeholder={t('appointment.form.phonePlaceholder')}
-                    className="w-full h-11 rounded-xl bg-gray-50/90 pl-9 pr-3 text-xs sm:text-[13px] text-gray-800 border border-gray-200/80 focus:border-[#02B0AF] focus:bg-white focus:outline-none transition-colors"
-                  />
-                </div>
-
                 <div>
-                  <CustomSelect
-                    value={visitType}
-                    onChange={setVisitType}
-                    options={visitTypeOptions}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
+                  <label className="block text-[11.5px] font-bold text-slate-700 mb-1.5 ml-0.5">
+                    {t('appointment.form.dateLabel')}
+                  </label>
                   <CustomDatePicker
                     value={date}
                     onChange={setDate}
                     placeholder={t('appointment.form.datePlaceholder')}
-                    placement="top"
+                    placement="auto"
                   />
                 </div>
 
                 <div>
+                  <label className="block text-[11.5px] font-bold text-slate-700 mb-1.5 ml-0.5">
+                    {t('appointment.form.timeLabel')}
+                  </label>
                   <CustomTimePicker
                     value={time}
                     onChange={setTime}
                     placeholder={t('appointment.form.timePlaceholder')}
-                    placement="top"
+                    placement="auto"
                   />
                 </div>
               </div>
 
               <div>
+                <label className="block text-[11.5px] font-bold text-slate-700 mb-1.5 ml-0.5">
+                  {t('appointment.form.notesLabel')}
+                </label>
                 <input
                   type="text"
                   maxLength={300}

@@ -14,6 +14,33 @@ router.get(
   requireRole("admin"),
   ctrls.siteSetting.getAdminSiteSettings,
 );
+router.get(
+  "/notifications",
+  authenticate,
+  requireRole("admin"),
+  ctrls.siteSetting.getNotificationSettings,
+);
+router.put(
+  "/notifications",
+  authenticate,
+  requireRole("admin"),
+  security.csrfProtection,
+  ctrls.siteSetting.updateNotificationSettings,
+);
+router.post(
+  "/notifications/test",
+  authenticate,
+  requireRole("admin"),
+  security.csrfProtection,
+  ctrls.siteSetting.testNotificationSettings,
+);
+router.post(
+  "/notifications/telegram/detect-chat",
+  authenticate,
+  requireRole("admin"),
+  security.csrfProtection,
+  ctrls.siteSetting.detectTelegramChatId,
+);
 router.post(
   "/",
   authenticate,
