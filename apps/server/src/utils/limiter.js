@@ -1,32 +1,11 @@
 const crypto = require("crypto");
 const rateLimit = require("express-rate-limit");
-const { RedisStore } = require("rate-limit-redis");
 const { logSecurityEvent, EVENT } = require("./securityLogger");
-const redis = require("./redisClient");
 const { recordAbuse } = require("../middleware/ipBlacklist");
 
-// Per-route abuse limits: docs/architecture-notes.md#rate-limiting.
-
-// Share counters across replicas via Redis in production; development keeps
-// express-rate-limit's default in-memory store.
+// Per-route abuse limits using fast in-memory store.
 const isProduction = process.env.NODE_ENV === "production";
 const isDev = !isProduction;
-function makeRateLimitStore(prefix) {
-  if (!isProduction) return undefined;
-  const store = new RedisStore({
-    prefix,
-    // Never throw synchronously: the RedisStore constructor fires the first
-    // SCRIPT LOAD through this callback, and a sync throw there crashes the
-    // process while Redis is still connecting. It also retries the load on
-    // the first increment(), so early failures are self-healing.
-    sendCommand: (...args) => Promise.resolve().then(() => redis.sendCommand(args)),
-  });
-  // Mark the constructor-issued script loads as handled; a rejection here is
-  // retried inside retryableIncrement()/get() on the first real request.
-  store.incrementScriptSha.catch(() => {});
-  store.getScriptSha.catch(() => {});
-  return store;
-}
 
 // Worst-case back-off hint; the library reports the window.
 function retryAfterSeconds(options) {
@@ -59,11 +38,6 @@ function buildLimiter({
   skip,
   escalateAbuse = true,
 }) {
-  const msgHash = crypto
-    .createHash("sha256")
-    .update(String(message))
-    .digest("hex")
-    .slice(0, 8);
   return rateLimit({
     windowMs,
     max,
@@ -71,9 +45,6 @@ function buildLimiter({
     legacyHeaders: false,
     passOnStoreError,
     ...(typeof skip === "function" ? { skip } : {}),
-    store: makeRateLimitStore(
-      `rl:${String(message).replace(/[^a-z0-9]+/gi, "_").slice(0, 24)}:${msgHash}:${max}:${windowMs}:`,
-    ),
     handler: (req, res, next, options) => {
       logSecurityEvent(
         event,

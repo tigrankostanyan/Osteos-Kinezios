@@ -1,6 +1,5 @@
 const routes = require("../routes");
 const DB = require("../models");
-const redis = require("./redisClient");
 const { getMetrics } = require("./metrics");
 
 module.exports = function api(app) {
@@ -19,30 +18,12 @@ module.exports = function api(app) {
         dbOk = false;
       }
 
-      let redisStatus = "in-memory";
-      let redisOk = true;
-      if (process.env.NODE_ENV === "production" || process.env.REDIS_URL || process.env.REDIS_SOCKET) {
-        try {
-          const pong = await Promise.race([
-            redis.ping(),
-            new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("redis_ping_timeout")), 3000),
-            ),
-          ]);
-          redisOk = pong === "PONG";
-          redisStatus = redisOk ? "connected" : "degraded";
-        } catch {
-          redisOk = false;
-          redisStatus = "disconnected";
-        }
-      }
-
-      const healthy = dbOk && redisOk;
+      const healthy = dbOk;
       const body = {
         status: healthy ? "ok" : "degraded",
         service: "kinezo-api",
         db: dbOk ? "connected" : "disconnected",
-        redis: redisStatus,
+        cache: "in-memory",
         timestamp: new Date().toISOString(),
       };
       if (process.env.NODE_ENV !== "production") {

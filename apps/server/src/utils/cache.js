@@ -9,7 +9,7 @@ module.exports = {
       if (typeof raw !== "string") return raw;
       return JSON.parse(raw);
     } catch (e) {
-      console.error("Redis GET error:", e.message);
+      console.error("Cache GET error:", e.message);
       return null;
     }
   },
@@ -22,7 +22,7 @@ module.exports = {
       );
       return true;
     } catch (e) {
-      console.error("Redis SET error:", e.message);
+      console.error("Cache SET error:", e.message);
       return false;
     }
   },
@@ -30,7 +30,7 @@ module.exports = {
     try {
       await redis.del(key);
     } catch (e) {
-      console.error("Redis DEL error:", e);
+      console.error("Cache DEL error:", e);
     }
   },
 };
