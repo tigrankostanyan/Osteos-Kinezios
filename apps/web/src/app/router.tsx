@@ -4,7 +4,6 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  redirect,
 } from '@tanstack/react-router';
 import { PublicLayout } from '@/app/PublicLayout';
 import { PublicSiteView } from '@/app/PublicSiteView';
@@ -15,9 +14,6 @@ import { ContactPage } from '@/app/pages/ContactPage';
 
 const ProtectedAdminView = lazy(() =>
   import('@/app/ProtectedAdminView').then((m) => ({ default: m.ProtectedAdminView }))
-);
-const AdminLoginPage = lazy(() =>
-  import('@/features/admin/auth/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
 );
 
 const rootRoute = createRootRoute({
@@ -60,36 +56,14 @@ const contactRoute = createRoute({
   component: ContactPage,
 });
 
-const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/login',
-  beforeLoad: async () => {
-    const { verifyAdminSession } = await import('@/lib/authApi');
-    const session = await verifyAdminSession();
-    if (session.authenticated && session.user) {
-      throw redirect({ to: '/admin' });
-    }
-  },
-  component: function LoginRouteComponent() {
-    return (
-      <Suspense fallback={null}>
-        <AdminLoginPage />
-      </Suspense>
-    );
-  },
-});
-
 const adminRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/admin',
   beforeLoad: async () => {
     const { verifyAdminSession } = await import('@/lib/authApi');
     const session = await verifyAdminSession();
-    if (!session.authenticated || !session.user) {
-      throw redirect({ to: '/login' });
-    }
     return {
-      adminUser: session.user,
+      adminUser: session.authenticated && session.user ? session.user : null,
     };
   },
   component: function AdminRouteComponent() {
@@ -104,7 +78,6 @@ const adminRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   publicLayoutRoute.addChildren([indexRoute, servicesRoute, pricingRoute, bookingRoute, contactRoute]),
-  loginRoute,
   adminRoute,
 ]);
 

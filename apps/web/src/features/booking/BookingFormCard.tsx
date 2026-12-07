@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { User, Phone, Mail, Check, ArrowUpRight } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
+import { useNotification } from '@/context/NotificationContext';
 import { usePublicSite } from '@/context/PublicSiteContext';
 import { BookingSuccessView } from './BookingSuccessView';
 import { CustomSelect } from '@/components/ui/CustomSelect';
@@ -14,6 +15,7 @@ import { cn } from '@/lib/cn';
 
 export function BookingFormCard() {
   const { t, i18n } = useTranslation();
+  const notify = useNotification();
   const { services, ensureServices } = usePublicSite();
 
   useEffect(() => {
@@ -34,7 +36,6 @@ export function BookingFormCard() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     return subscribeBookingPrefill((payload) => {
@@ -45,7 +46,6 @@ export function BookingFormCard() {
         setNotes(payload.notes);
       }
       setIsSuccess(false);
-      setErrorMsg('');
     });
   }, []);
 
@@ -78,26 +78,25 @@ export function BookingFormCard() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
 
     const cleanName = sanitizeText(name, 80);
     const cleanEmail = sanitizeText(email, 120);
     const cleanNotes = sanitizeText(notes, 300);
 
     if (cleanName.length < 2) {
-      setErrorMsg(t('booking.form.errors.nameRequired'));
+      notify.warning(t('booking.form.errors.nameRequired'));
       return;
     }
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
-      setErrorMsg(t('booking.form.errors.emailInvalid'));
+      notify.warning(t('booking.form.errors.emailInvalid'));
       return;
     }
     if (!isValidArmenianPhone(phone)) {
-      setErrorMsg(t('booking.form.errors.phoneInvalid'));
+      notify.warning(t('booking.form.errors.phoneInvalid'));
       return;
     }
     if (!consent) {
-      setErrorMsg(t('booking.form.errors.consentRequired'));
+      notify.warning(t('booking.form.errors.consentRequired'));
       return;
     }
 
@@ -116,8 +115,9 @@ export function BookingFormCard() {
         honeypot,
       });
       setIsSuccess(true);
-    } catch {
-      setErrorMsg(t('booking.form.errors.submitFailed'));
+      notify.success(t('booking.success.title'));
+    } catch (err) {
+      notify.error(err, { fallback: t('booking.form.errors.submitFailed') });
     } finally {
       setIsSubmitting(false);
     }
@@ -156,12 +156,6 @@ export function BookingFormCard() {
                   {t('appointment.form.subtitle')}
                 </p>
               </div>
-
-              {errorMsg && (
-                <div className="p-3 rounded-lg bg-red-50 text-red-600 text-xs font-semibold">
-                  {errorMsg}
-                </div>
-              )}
 
               <div className="sr-only" aria-hidden="true">
                 <input

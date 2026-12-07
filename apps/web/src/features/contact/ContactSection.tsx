@@ -16,6 +16,7 @@ import { Container } from '@/components/ui/Container';
 import { Reveal } from '@/components/ui/Reveal';
 import { SOCIAL_LINKS } from '@/data/socialLinks';
 import { usePublicSite } from '@/context/PublicSiteContext';
+import { useNotification } from '@/context/NotificationContext';
 import { useScrollToSection } from '@/hooks/useScrollToSection';
 import { DEFAULT_MEDIA_URLS, apiRequest, resolveMediaUrl } from '@/lib/apiClient';
 
@@ -33,13 +34,13 @@ export function ContactSection() {
   const [copiedField, setCopiedField] = useState<'phone' | 'email' | null>(null);
 
   // Message form state
+  const notify = useNotification();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+374 ');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
   const displayPhone = settings.phoneDisplay || CLINIC_CONTACT.phoneDisplay;
   const phoneDigits = displayPhone.replace(/\D/g, '');
@@ -73,27 +74,25 @@ export function ContactSection() {
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPhone(formatArmenianPhone(e.target.value));
-    if (errorMsg) setErrorMsg('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
 
     const cleanName = sanitizeText(name, 80);
     const cleanSubject = sanitizeText(subject, 100);
     const cleanMessage = sanitizeText(message, 400);
 
     if (cleanName.length < 2) {
-      setErrorMsg(t('booking.form.errors.nameRequired'));
+      notify.warning(t('booking.form.errors.nameRequired'));
       return;
     }
     if (!isValidArmenianPhone(phone)) {
-      setErrorMsg(t('booking.form.errors.phoneInvalid'));
+      notify.warning(t('booking.form.errors.phoneInvalid'));
       return;
     }
     if (cleanMessage.length < 3) {
-      setErrorMsg(t('contactPage.form.messageRequired'));
+      notify.warning(t('contactPage.form.messageRequired'));
       return;
     }
 
@@ -103,7 +102,7 @@ export function ContactSection() {
 
     const validated = validateInquiryInput({ phone, question: composedQuestion });
     if (!validated.ok) {
-      setErrorMsg(t('booking.form.errors.submitFailed'));
+      notify.error(t('booking.form.errors.submitFailed'));
       return;
     }
 
@@ -118,8 +117,9 @@ export function ContactSection() {
       setPhone('+374 ');
       setSubject('');
       setMessage('');
-    } catch {
-      setErrorMsg(t('booking.form.errors.submitFailed'));
+      notify.success(t('contactPage.form.successTitle'));
+    } catch (err) {
+      notify.error(err, { fallback: t('booking.form.errors.submitFailed') });
     } finally {
       setIsSubmitting(false);
     }
@@ -362,7 +362,6 @@ export function ContactSection() {
                           value={name}
                           onChange={(e) => {
                             setName(e.target.value);
-                            if (errorMsg) setErrorMsg('');
                           }}
                           placeholder={t('contactPage.form.namePlaceholder')}
                           required
@@ -419,17 +418,12 @@ export function ContactSection() {
                         value={message}
                         onChange={(e) => {
                           setMessage(e.target.value);
-                          if (errorMsg) setErrorMsg('');
                         }}
                         placeholder={t('contactPage.form.messagePlaceholder')}
                         required
                         className="w-full rounded-xl bg-[#f4f7f8] border border-transparent focus:border-[#02B0AF] focus:bg-white px-4 py-3 text-sm text-[#0c232c] placeholder:text-slate-400 transition-all outline-none resize-none"
                       />
                     </div>
-
-                    {errorMsg && (
-                      <p className="text-xs font-semibold text-rose-600">{errorMsg}</p>
-                    )}
 
                     <button
                       type="submit"

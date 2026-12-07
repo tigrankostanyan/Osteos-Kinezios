@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { AdminToastMessage } from '@/features/admin/components/ui/AdminToast';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useNotification } from '@/context/NotificationContext';
 import { extractYouTubeId } from '@/data/consultations';
 import { DEFAULT_ADMIN_SETTINGS } from '@/features/admin/data/defaultSiteSettings';
 import type {
@@ -40,8 +40,7 @@ interface AdminStoreContextValue {
   setActivePage: (page: AdminPageId) => void;
   activeSection: AdminSectionId;
   setActiveSection: (section: AdminSectionId) => void;
-  toast: AdminToastMessage | null;
-  showToast: (type: 'success' | 'error', text: string) => void;
+  showToast: (type: 'success' | 'error' | 'warning' | 'info', text: string) => void;
   dismissToast: () => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
@@ -122,38 +121,25 @@ export function AdminStoreProvider({
   children: ReactNode;
 }) {
   const isAdminMode = mode === 'admin';
+  const notify = useNotification();
   const [activePage, setActivePage] = useState<AdminPageId>('dashboard');
   const [activeSection, setActiveSection] = useState<AdminSectionId>('hero');
-  const [toast, setToast] = useState<AdminToastMessage | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   const dismissToast = useCallback(() => {
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-      toastTimerRef.current = null;
-    }
-    setToast(null);
-  }, []);
+    notify.dismiss();
+  }, [notify]);
 
-  const showToast = useCallback((type: 'success' | 'error', text: string) => {
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    setToast({ id: Date.now(), type, text });
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast(null);
-      toastTimerRef.current = null;
-    }, 4500);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
+  const showToast = useCallback(
+    (type: 'success' | 'error' | 'warning' | 'info', text: string) => {
+      if (type === 'error') {
+        notify.error(text, { forceHy: true });
+      } else {
+        notify.show(type, text);
       }
-    };
-  }, []);
+    },
+    [notify],
+  );
 
   const [bookings, setBookings] = useState<AdminBookingItem[]>([]);
   const [inquiries, setInquiries] = useState<AdminInquiryItem[]>([]);
@@ -334,8 +320,7 @@ export function AdminStoreProvider({
   };
 
   const reportMutationError = (err: unknown, fallback: string) => {
-    const message = err instanceof Error && err.message ? err.message : fallback;
-    showToast('error', message);
+    notify.error(err, { fallback, forceHy: true });
   };
 
   const updateBookingStatus = (id: string, status: BookingStatus) => {
@@ -683,7 +668,6 @@ export function AdminStoreProvider({
         setActivePage,
         activeSection,
         setActiveSection,
-        toast,
         showToast,
         dismissToast,
         searchQuery,

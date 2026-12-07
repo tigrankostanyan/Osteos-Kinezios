@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { AlertCircle, Check, Copy, KeyRound } from 'lucide-react';
+import { Check, Copy, KeyRound } from 'lucide-react';
 import { AdminModal } from '@/features/admin/components/ui/AdminModal';
 
 interface TwoFactorSetupModalProps {
@@ -9,7 +9,6 @@ interface TwoFactorSetupModalProps {
   verificationCode: string;
   copiedSecret: boolean;
   isVerifying: boolean;
-  errorMessage: string | null;
   onVerificationCodeChange: (value: string) => void;
   onCopySecret: () => void;
   onClose: () => void;
@@ -23,7 +22,6 @@ export function TwoFactorSetupModal({
   verificationCode,
   copiedSecret,
   isVerifying,
-  errorMessage,
   onVerificationCodeChange,
   onCopySecret,
   onClose,
@@ -37,12 +35,6 @@ export function TwoFactorSetupModal({
       onClose={onClose}
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        {errorMessage && (
-          <div className="flex items-start gap-2 rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs font-semibold text-rose-700">
-            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
 
         <div className="flex flex-col items-center justify-center rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-4">
           {qrCodeDataUrl ? (

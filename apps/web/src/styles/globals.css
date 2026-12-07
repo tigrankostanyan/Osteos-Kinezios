@@ -218,6 +218,15 @@ input[type='number'] {
   animation: mobile-nav-icon-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes kinezo-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-fade-up,
   .mobile-nav-icon-pop {

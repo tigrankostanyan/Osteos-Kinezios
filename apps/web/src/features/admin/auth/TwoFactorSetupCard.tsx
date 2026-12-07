@@ -2,14 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { QrCode, ShieldAlert, ShieldCheck, Smartphone } from 'lucide-react';
 import { useAdminAuth } from '@/features/admin/auth/AdminAuthContext';
 import { AdminBadge } from '@/features/admin/components/ui/AdminBadge';
-import { useAdminStore } from '@/features/admin/context/AdminStoreContext';
+import { useNotification } from '@/context/NotificationContext';
 import { confirm2FASetup, disable2FA, initiate2FASetup } from '@/lib/authApi';
 import { TwoFactorDisableModal } from './TwoFactorDisableModal';
 import { TwoFactorSetupModal } from './TwoFactorSetupModal';
 
 export function TwoFactorSetupCard() {
   const { adminUser, setAdminUser } = useAdminAuth();
-  const { showToast } = useAdminStore();
+  const notify = useNotification();
 
   const [setupModalOpen, setSetupModalOpen] = useState(false);
   const [disableModalOpen, setDisableModalOpen] = useState(false);
@@ -23,19 +23,20 @@ export function TwoFactorSetupCard() {
   const [isLoadingSetup, setIsLoadingSetup] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [copiedSecret, setCopiedSecret] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isEnabled = Boolean(adminUser?.isTwoFactorEnabled);
 
   const handleStart2FASetup = async () => {
-    setErrorMessage(null);
     setVerificationCode('');
     setIsLoadingSetup(true);
 
     try {
       const res = await initiate2FASetup();
       if (res.status === 'ERROR' || !res.qrCodeDataUrl) {
-        showToast('error', res.message || 'Չհաջողվեց գեներացնել 2FA QR կոդը');
+        notify.error(res.message, {
+          fallback: 'Չհաջողվեց գեներացնել 2FA QR կոդը',
+          forceHy: true,
+        });
         return;
       }
 
@@ -43,10 +44,10 @@ export function TwoFactorSetupCard() {
       setManualKey(res.manualKey || null);
       setSetupModalOpen(true);
     } catch (err) {
-      showToast(
-        'error',
-        err instanceof Error ? err.message : 'Սերվերի սխալ՝ QR կոդի գեներացման ժամանակ',
-      );
+      notify.error(err, {
+        fallback: 'Սերվերի սխալ՝ QR կոդի գեներացման ժամանակ',
+        forceHy: true,
+      });
     } finally {
       setIsLoadingSetup(false);
     }
@@ -54,11 +55,10 @@ export function TwoFactorSetupCard() {
 
   const handleConfirm2FA = async (e: FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
 
     const cleanCode = verificationCode.replace(/\D/g, '');
     if (cleanCode.length !== 6) {
-      setErrorMessage('Մուտքագրեք Google Authenticator-ի 6-նիշանոց կոդը');
+      notify.warning('Մուտքագրեք Google Authenticator-ի 6-նիշանոց կոդը');
       return;
     }
 
@@ -66,20 +66,26 @@ export function TwoFactorSetupCard() {
     try {
       const res = await confirm2FASetup({ totpCode: cleanCode });
       if (res.status === 'ERROR') {
-        setErrorMessage(res.message);
+        notify.error(res.message, {
+          fallback: 'Մուտքագրված 6-նիշանոց կոդը սխալ է',
+          forceHy: true,
+        });
         return;
       }
 
       if (res.user) {
         setAdminUser(res.user);
       }
-      showToast('success', res.message);
+      notify.success(res.message);
       setSetupModalOpen(false);
       setQrCodeDataUrl(null);
       setManualKey(null);
       setVerificationCode('');
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Սխալ՝ 2FA հաստատման ժամանակ');
+      notify.error(err, {
+        fallback: 'Սխալ՝ 2FA հաստատման ժամանակ',
+        forceHy: true,
+      });
     } finally {
       setIsVerifying(false);
     }
@@ -87,16 +93,15 @@ export function TwoFactorSetupCard() {
 
   const handleDisable2FA = async (e: FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
 
     if (!disablePassword) {
-      setErrorMessage('Մուտքագրեք Ձեր ընթացիկ գաղտնաբառը');
+      notify.warning('Մուտքագրեք Ձեր ընթացիկ գաղտնաբառը');
       return;
     }
 
     const cleanCode = disableCode.replace(/\D/g, '');
     if (cleanCode.length !== 6) {
-      setErrorMessage('Մուտքագրեք Google Authenticator-ի 6-նիշանոց կոդը');
+      notify.warning('Մուտքագրեք Google Authenticator-ի 6-նիշանոց կոդը');
       return;
     }
 
@@ -104,19 +109,25 @@ export function TwoFactorSetupCard() {
     try {
       const res = await disable2FA({ password: disablePassword, totpCode: cleanCode });
       if (res.status === 'ERROR') {
-        setErrorMessage(res.message);
+        notify.error(res.message, {
+          fallback: 'Չհաջողվեց անջատել 2FA-ն',
+          forceHy: true,
+        });
         return;
       }
 
       if (res.user) {
         setAdminUser(res.user);
       }
-      showToast('success', res.message);
+      notify.success(res.message);
       setDisableModalOpen(false);
       setDisablePassword('');
       setDisableCode('');
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Սխալ՝ 2FA անջատման ժամանակ');
+      notify.error(err, {
+        fallback: 'Սխալ՝ 2FA անջատման ժամանակ',
+        forceHy: true,
+      });
     } finally {
       setIsVerifying(false);
     }
@@ -185,7 +196,6 @@ export function TwoFactorSetupCard() {
               <button
                 type="button"
                 onClick={() => {
-                  setErrorMessage(null);
                   setDisablePassword('');
                   setDisableCode('');
                   setDisableModalOpen(true);
@@ -207,12 +217,10 @@ export function TwoFactorSetupCard() {
         verificationCode={verificationCode}
         copiedSecret={copiedSecret}
         isVerifying={isVerifying}
-        errorMessage={errorMessage}
         onVerificationCodeChange={setVerificationCode}
         onCopySecret={handleCopySecret}
         onClose={() => {
           setSetupModalOpen(false);
-          setErrorMessage(null);
         }}
         onSubmit={handleConfirm2FA}
       />
@@ -222,13 +230,11 @@ export function TwoFactorSetupCard() {
         password={disablePassword}
         code={disableCode}
         isVerifying={isVerifying}
-        errorMessage={errorMessage}
         onPasswordChange={setDisablePassword}
         onCodeChange={setDisableCode}
         onClose={() => {
           setDisableModalOpen(false);
           setDisablePassword('');
-          setErrorMessage(null);
         }}
         onSubmit={handleDisable2FA}
       />

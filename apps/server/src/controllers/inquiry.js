@@ -39,10 +39,10 @@ exports.createPublicInquiry = catchAsync(async (req, res) => {
   const hasPhone = phone !== "" && phone !== "+374";
 
   if (question.length < 3) {
-    throw new AppError("Question is too short", 400);
+    throw new AppError("Հարցը չափազանց կարճ է", 400);
   }
   if (hasPhone && !isValidArmenianPhone(phone)) {
-    throw new AppError("Invalid phone number", 400);
+    throw new AppError("Խնդրում ենք մուտքագրել վավեր հեռախոսահամար", 400);
   }
 
   const created = await Inquiry.create({
@@ -73,13 +73,13 @@ exports.listAdminInquiries = catchAsync(async (req, res) => {
 
 exports.toggleAdminInquiry = catchAsync(async (req, res) => {
   const row = await Inquiry.findByPk(req.params.id);
-  if (!row) throw new AppError("Inquiry not found", 404);
+  if (!row) throw new AppError("Հարցումը չի գտնվել", 404);
   await row.update({ answered: !row.answered });
   res.status(200).json({ status: "success", success: true, answered: Boolean(row.answered) });
 });
 
 exports.deleteAdminInquiry = catchAsync(async (req, res) => {
   const deleted = await Inquiry.destroy({ where: { id: req.params.id } });
-  if (!deleted) throw new AppError("Inquiry not found", 404);
+  if (!deleted) throw new AppError("Հարցումը չի գտնվել", 404);
   res.status(200).json({ status: "success", success: true });
 });

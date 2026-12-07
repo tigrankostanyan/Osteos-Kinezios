@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, CheckCircle2, Menu, Search, X } from 'lucide-react';
+import { Bell, CheckCircle2, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAdminStore } from '@/features/admin/context/AdminStoreContext';
 import { cn } from '@/lib/cn';
@@ -12,8 +12,6 @@ export function AdminTopbar({ onOpenMobile }: AdminTopbarProps) {
   const {
     settings,
     media,
-    searchQuery,
-    setSearchQuery,
     bookings,
     inquiries,
     activePage,
@@ -21,7 +19,6 @@ export function AdminTopbar({ onOpenMobile }: AdminTopbarProps) {
   } = useAdminStore();
 
   const [notifOpen, setNotifOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
   const pendingBookings = bookings.filter((b) => b.status === 'pending');
@@ -85,43 +82,6 @@ export function AdminTopbar({ onOpenMobile }: AdminTopbarProps) {
           </div>
 
           <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3.5 shrink-0">
-            {/* Desktop Search Input (Pill geometry matching circular buttons, no outline glitch) */}
-            <div className="relative hidden md:flex items-center w-64 lg:w-80">
-              <Search className="pointer-events-none absolute left-4 h-4 w-4 text-slate-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Փնտրել ծառայություն կամ պացիենտ..."
-                className="h-10 w-full rounded-full bg-white pl-10 pr-8 text-xs font-medium text-[#112327] placeholder:text-slate-400 shadow-2xs border border-slate-200/80 outline-none focus:outline-none focus-visible:outline-none focus:border-[#02B0AF] focus:ring-2 focus:ring-[#02B0AF]/15 transition-[border-color,box-shadow,background-color] duration-200"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Մաքրել որոնումը"
-                  className="absolute right-3 flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Mobile Search Toggle Button */}
-            <button
-              type="button"
-              onClick={() => setMobileSearchOpen((prev) => !prev)}
-              aria-label="Որոնել"
-              className={cn(
-                'md:hidden flex h-9 w-9 xs:h-10 xs:w-10 items-center justify-center rounded-full border shadow-2xs transition-colors duration-200 cursor-pointer',
-                mobileSearchOpen || searchQuery
-                  ? 'bg-[#02B0AF] border-[#02B0AF] text-white'
-                  : 'bg-white border-slate-200/80 text-slate-700 hover:border-[#02B0AF]'
-              )}
-            >
-              <Search className="h-4 w-4 xs:h-[18px] xs:w-[18px]" />
-            </button>
-
             {/* Notifications Button & Popover */}
             <div ref={notifRef} className="relative">
               <button
@@ -238,39 +198,6 @@ export function AdminTopbar({ onOpenMobile }: AdminTopbarProps) {
             </button>
           </div>
         </div>
-
-        {/* Collapsible Mobile Search Bar (for 300px - 767px viewports) */}
-        <AnimatePresence>
-          {mobileSearchOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="md:hidden overflow-hidden"
-            >
-              <div className="relative flex items-center pt-3">
-                <Search className="pointer-events-none absolute left-3.5 top-[22px] h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Փնտրել ծառայություն կամ պացիենտ..."
-                  className="h-10 w-full rounded-full bg-white pl-10 pr-9 text-xs font-medium text-[#112327] placeholder:text-slate-400 shadow-2xs border border-slate-200/80 outline-none focus:outline-none focus-visible:outline-none focus:border-[#02B0AF] focus:ring-2 focus:ring-[#02B0AF]/15 transition-[border-color,box-shadow,background-color] duration-200"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-[20px] flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
     </header>
   );

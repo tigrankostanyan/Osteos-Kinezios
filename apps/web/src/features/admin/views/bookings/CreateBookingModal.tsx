@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CustomDatePicker } from '@/components/ui/CustomDatePicker';
 import { CustomTimePicker } from '@/components/ui/CustomTimePicker';
+import { useNotification } from '@/context/NotificationContext';
 import {
   AdminInput,
   AdminSelect,
@@ -29,6 +30,7 @@ export function CreateBookingModal({
   onClose,
   onCreate,
 }: CreateBookingModalProps) {
+  const notify = useNotification();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+374 ');
   const [serviceId, setServiceId] = useState(services[0]?.id || 'kinesitherapy');
@@ -36,11 +38,9 @@ export function CreateBookingModal({
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [time, setTime] = useState('12:00');
   const [notes, setNotes] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
     const foundService = services.find((s) => s.id === serviceId);
     const validated = validateBookingInput(
       {
@@ -56,7 +56,7 @@ export function CreateBookingModal({
       { requireConsent: false },
     );
     if (!validated.ok) {
-      setErrorMsg(validated.error || 'Ստուգեք մուտքագրված տվյալները');
+      notify.warning(validated.error || 'Ստուգեք մուտքագրված տվյալները');
       return;
     }
 
@@ -69,14 +69,12 @@ export function CreateBookingModal({
       setName('');
       setPhone('+374 ');
       setNotes('');
-      setErrorMsg('');
       onClose();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Չհաջողվեց ստեղծել գրանցումը',
-      );
+      notify.error(err, {
+        fallback: 'Չհաջողվեց ստեղծել գրանցումը',
+        forceHy: true,
+      });
     }
   };
 
@@ -88,11 +86,6 @@ export function CreateBookingModal({
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
-        {errorMsg && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
-            {errorMsg}
-          </div>
-        )}
         <AdminInput
           label="Պացիենտի Անուն Ազգանուն"
           value={name}

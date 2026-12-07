@@ -72,10 +72,10 @@ async function buildBookingPayload(body, { requireConsent }) {
   const date = sanitizeText(body.date, 40) || "Առաջիկա օր";
   const time = sanitizeText(body.time, 40) || "Համաձայնեցմամբ";
 
-  if (name.length < 2) throw new AppError("Invalid name", 400);
-  if (!isValidArmenianPhone(phone)) throw new AppError("Invalid phone number", 400);
-  if (email && !isValidEmail(email)) throw new AppError("Invalid email", 400);
-  if (requireConsent && body.consent !== true) throw new AppError("Consent is required", 400);
+  if (name.length < 2) throw new AppError("Խնդրում ենք մուտքագրել Ձեր անունը", 400);
+  if (!isValidArmenianPhone(phone)) throw new AppError("Խնդրում ենք մուտքագրել վավեր հեռախոսահամար", 400);
+  if (email && !isValidEmail(email)) throw new AppError("Խնդրում ենք մուտքագրել վավեր էլ․ հասցե", 400);
+  if (requireConsent && body.consent !== true) throw new AppError("Անհրաժեշտ է տվյալների մշակման համաձայնություն", 400);
 
   const codeNum = crypto.randomInt(10000, 99999);
   const serviceTitle = await resolveServiceTitle(serviceId);
@@ -129,7 +129,7 @@ exports.listAdminBookings = catchAsync(async (req, res) => {
 
 exports.getAdminBookingById = catchAsync(async (req, res) => {
   const row = await Booking.findByPk(req.params.id);
-  if (!row) throw new AppError("Booking not found", 404);
+  if (!row) throw new AppError("Գրանցումը չի գտնվել", 404);
   res.status(200).json({ status: "success", booking: formatBooking(row, true) });
 });
 
@@ -142,15 +142,15 @@ exports.createAdminBooking = catchAsync(async (req, res) => {
 exports.updateAdminBookingStatus = catchAsync(async (req, res) => {
   const status = String(req.body?.status || "");
   if (!ALLOWED_STATUSES.has(status)) {
-    throw new AppError("Invalid booking status", 400);
+    throw new AppError("Անվավեր գրանցման կարգավիճակ", 400);
   }
   const [updated] = await Booking.update({ status }, { where: { id: req.params.id } });
-  if (!updated) throw new AppError("Booking not found", 404);
+  if (!updated) throw new AppError("Գրանցումը չի գտնվել", 404);
   res.status(200).json({ status: "success", success: true });
 });
 
 exports.deleteAdminBooking = catchAsync(async (req, res) => {
   const deleted = await Booking.destroy({ where: { id: req.params.id } });
-  if (!deleted) throw new AppError("Booking not found", 404);
+  if (!deleted) throw new AppError("Գրանցումը չի գտնվել", 404);
   res.status(200).json({ status: "success", success: true });
 });

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AdminSidebar } from '@/features/admin/components/layout/AdminSidebar';
 import { AdminTopbar } from '@/features/admin/components/layout/AdminTopbar';
-import { AdminToast } from '@/features/admin/components/ui/AdminToast';
 import { useAdminStore } from '@/features/admin/context/AdminStoreContext';
 import { BookingsView } from '@/features/admin/views/BookingsView';
 import { ConsultationsView } from '@/features/admin/views/ConsultationsView';
@@ -14,7 +13,7 @@ import { SiteSectionsView } from '@/features/admin/views/SiteSectionsView';
 import { TestimonialsView } from '@/features/admin/views/TestimonialsView';
 
 export function AdminPanel() {
-  const { activePage, toast, dismissToast } = useAdminStore();
+  const { activePage } = useAdminStore();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -50,8 +49,6 @@ export function AdminPanel() {
           </AnimatePresence>
         </main>
       </div>
-
-      <AdminToast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }

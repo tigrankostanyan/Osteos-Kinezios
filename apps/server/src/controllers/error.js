@@ -2,11 +2,25 @@
 const AppError = require("../utils/appError");
 const { logJson } = require("../utils/logger");
 const { sendTelegramMessage } = require("../utils/notify");
+const { isDbUnavailableError } = require("../utils/dbUnavailable");
 const { escape } = require("html-escaper");
+
+const DEFAULT_SERVER_ERROR_MSG =
+  "Տեղի ունեցավ սերվերի սխալ։ Խնդրում ենք փորձել մի փոքր ուշ։";
+
 const handleJWTError = () =>
-  new AppError("Invalid token. Please log in.", 401);
+  new AppError("Մուտքի սեսիան անվավեր է։ Խնդրում ենք կրկին մուտք գործել։", 401, "INVALID_TOKEN");
+
 const handleJWTExpiredError = () =>
-  new AppError("Your token has expired. Please log in again.", 401);
+  new AppError("Մուտքի սեսիան ավարտվել է։ Խնդրում ենք կրկին մուտք գործել։", 401, "TOKEN_EXPIRED");
+
+const handleDbUnavailableError = () =>
+  new AppError(
+    "Տվյալների բազայի հետ կապը ժամանակավորապես անհասանելի է։ Փորձեք մի փոքր ուշ։",
+    503,
+    "DB_UNAVAILABLE",
+  );
+
 const handleSequelizeValidationError = (err) => {
   const errors =
     err.errors
@@ -16,26 +30,70 @@ const handleSequelizeValidationError = (err) => {
         return e.message;
       })
       .join(". ") || err.message;
-  return new AppError(`Validation error: ${errors}`, 400);
+  return new AppError(`Տվյալների ստուգման սխալ․ ${errors}`, 400, "VALIDATION_ERROR");
 };
+
 const handleSequelizeUniqueConstraintError = (err) => {
-  const field = err.errors?.[0]?.path || "field";
+  const field = err.errors?.[0]?.path || "տվյալը";
   return new AppError(
-    `${field} already exists. Please use a different value.`,
+    `Նշված արժեքը (${field}) արդեն գրանցված է։ Օգտագործեք այլ արժեք։`,
     400,
+    "DUPLICATE_VALUE",
   );
 };
+
 const handleSequelizeForeignKeyConstraintError = () =>
   new AppError(
-    "Related record is missing or still referenced. Please check your data.",
+    "Կապակցված տվյալը բացակայում է կամ օգտագործվում է։ Ստուգեք մուտքագրված տվյալները։",
     400,
+    "FOREIGN_KEY_ERROR",
   );
+
 const handleTimeoutError = () =>
   new AppError(
-    "Service unavailable - request timed out",
+    "Սերվերի պատասխանի ժամանակը սպառվեց։ Խնդրում ենք փորձել կրկին։",
     503,
     "REQUEST_TIMEOUT",
   );
+
+function normalizeKnownError(err) {
+  let error = {
+    ...err,
+    name: err.name,
+    message: err.message,
+    stack: err.stack,
+    code: err.code,
+    statusCode: err.statusCode || 500,
+    status: err.status || "error",
+    isOperational: err.isOperational,
+    errors: err.errors,
+    parent: err.parent,
+    original: err.original,
+  };
+  if (isDbUnavailableError(error)) {
+    return handleDbUnavailableError();
+  }
+  if (error.timeout || error.code === "ETIMEDOUT") {
+    return handleTimeoutError();
+  }
+  if (error.name === "SequelizeUniqueConstraintError") {
+    return handleSequelizeUniqueConstraintError(error);
+  }
+  if (error.name === "SequelizeValidationError") {
+    return handleSequelizeValidationError(error);
+  }
+  if (error.name === "SequelizeForeignKeyConstraintError") {
+    return handleSequelizeForeignKeyConstraintError(error);
+  }
+  if (error.name === "JsonWebTokenError") {
+    return handleJWTError();
+  }
+  if (error.name === "TokenExpiredError") {
+    return handleJWTExpiredError();
+  }
+  return error;
+}
+
 const sendNonApiError = (req, res, statusCode, message) => {
   if (req.accepts("json") && !req.accepts("html")) {
     return res.status(statusCode).json({
@@ -45,19 +103,26 @@ const sendNonApiError = (req, res, statusCode, message) => {
   }
   return res.status(statusCode).type("text/plain").send(message);
 };
-const sendErrorDev = (err, req, res) => {
+
+const sendErrorDev = (normalizedErr, rawErr, req, res) => {
+  const safeMessage = normalizedErr.isOperational
+    ? normalizedErr.message
+    : DEFAULT_SERVER_ERROR_MSG;
+
   if (req.originalUrl.startsWith("/api")) {
-    return res.status(err.statusCode).json({
-      status: err.status,
-      code: err.code || "INTERNAL_ERROR",
+    return res.status(normalizedErr.statusCode).json({
+      status: normalizedErr.status,
+      code: normalizedErr.code || "INTERNAL_ERROR",
       correlationId: req.correlationId,
-      error: err,
-      message: err.message,
-      stack: err.stack,
+      message: safeMessage,
+      debugMessage: rawErr.message,
+      error: rawErr,
+      stack: rawErr.stack,
     });
   }
-  return sendNonApiError(req, res, err.statusCode, err.message);
+  return sendNonApiError(req, res, normalizedErr.statusCode, safeMessage);
 };
+
 // Production: never leak error details for unknown errors
 const sendErrorProd = (err, req, res) => {
   if (req.originalUrl.startsWith("/api")) {
@@ -86,7 +151,7 @@ const sendErrorProd = (err, req, res) => {
       status: "error",
       code: "INTERNAL_SERVER_ERROR",
       correlationId: req.correlationId,
-      message: "Something went wrong!",
+      message: DEFAULT_SERVER_ERROR_MSG,
     });
   }
   if (err.isOperational) {
@@ -97,42 +162,19 @@ const sendErrorProd = (err, req, res) => {
     req,
     res,
     err.statusCode,
-    "Something went wrong!",
+    DEFAULT_SERVER_ERROR_MSG,
   );
 };
+
 // Error handler middleware: normalize error and route to dev/prod handlers
 module.exports = (err, req, res, next) => {
   if (res.headersSent) return next(err);
   err.statusCode = err.statusCode || 500;
   err.status = err.status || "error";
+  const normalized = normalizeKnownError(err);
   if (process.env.NODE_ENV === "development") {
-    sendErrorDev(err, req, res);
+    sendErrorDev(normalized, err, req, res);
   } else {
-    // Work on a copy so original error stays intact, preserving non-enumerable
-    // Error properties (`name`, `message`, `stack`).
-    let error = {
-      ...err,
-      name: err.name,
-      message: err.message,
-      stack: err.stack,
-      code: err.code,
-      statusCode: err.statusCode,
-      status: err.status,
-      isOperational: err.isOperational,
-      errors: err.errors,
-    };
-    if (error.timeout || error.code === "ETIMEDOUT") {
-      error = handleTimeoutError();
-    }
-    if (error.name === "SequelizeUniqueConstraintError")
-      error = handleSequelizeUniqueConstraintError(error);
-    if (error.name === "SequelizeValidationError")
-      error = handleSequelizeValidationError(error);
-    if (error.name === "SequelizeForeignKeyConstraintError")
-      error = handleSequelizeForeignKeyConstraintError(error);
-    if (error.name === "JsonWebTokenError") error = handleJWTError(error);
-    if (error.name === "TokenExpiredError")
-      error = handleJWTExpiredError(error);
-    sendErrorProd(error, req, res);
+    sendErrorProd(normalized, req, res);
   }
 };

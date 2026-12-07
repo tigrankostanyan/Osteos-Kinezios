@@ -1,5 +1,4 @@
 import type { FormEvent } from 'react';
-import { AlertCircle } from 'lucide-react';
 import { AdminModal } from '@/features/admin/components/ui/AdminModal';
 
 interface TwoFactorDisableModalProps {
@@ -7,7 +6,6 @@ interface TwoFactorDisableModalProps {
   password: string;
   code: string;
   isVerifying: boolean;
-  errorMessage: string | null;
   onPasswordChange: (value: string) => void;
   onCodeChange: (value: string) => void;
   onClose: () => void;
@@ -19,7 +17,6 @@ export function TwoFactorDisableModal({
   password,
   code,
   isVerifying,
-  errorMessage,
   onPasswordChange,
   onCodeChange,
   onClose,
@@ -33,12 +30,6 @@ export function TwoFactorDisableModal({
       onClose={onClose}
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        {errorMessage && (
-          <div className="flex items-start gap-2 rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs font-semibold text-rose-700">
-            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
 
         <div>
           <label className="block text-xs font-extrabold text-[#112327] mb-1.5">

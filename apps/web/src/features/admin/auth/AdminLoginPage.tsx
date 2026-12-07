@@ -3,7 +3,6 @@ import '@/styles/admin.css';
 import { useNavigate } from '@tanstack/react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  AlertCircle,
   ArrowLeft,
   Eye,
   EyeOff,
@@ -13,10 +12,16 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { LogoMark } from '@/components/layout/LogoMark';
-import { loginAdmin, verifyLogin2FA } from '@/lib/authApi';
+import { useNotification } from '@/context/NotificationContext';
+import { loginAdmin, verifyLogin2FA, type PublicAdminUser } from '@/lib/authApi';
 
-export function AdminLoginPage() {
+interface AdminLoginPageProps {
+  onAuthenticated?: (user: PublicAdminUser) => void;
+}
+
+export function AdminLoginPage({ onAuthenticated }: AdminLoginPageProps) {
   const navigate = useNavigate();
+  const notify = useNotification();
 
   const [step, setStep] = useState<'credentials' | '2fa'>('credentials');
   const [mfaToken, setMfaToken] = useState('');
@@ -24,30 +29,38 @@ export function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [totpCode, setTotpCode] = useState('');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleCredentialsSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
     setIsSubmitting(true);
 
     try {
       const result = await loginAdmin({ email, password });
 
       if (result.status === 'ERROR') {
-        setErrorMessage(result.message);
+        notify.error(result.message, {
+          fallback: 'Սխալ էլ․ փոստ կամ գաղտնաբառ',
+          forceHy: true,
+        });
       } else if (result.status === 'REQUIRES_2FA') {
         setMfaToken(result.mfaToken);
         setTotpCode('');
         setStep('2fa');
+        notify.info(result.message);
       } else if (result.status === 'SUCCESS') {
-        await navigate({ to: '/admin' });
+        notify.success('Մուտքը հաջողությամբ կատարվեց');
+        if (onAuthenticated) {
+          onAuthenticated(result.user);
+        } else {
+          await navigate({ to: '/admin' });
+        }
       }
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Սերվերի սխալ։ Փորձեք մի փոքր ուշ։'
-      );
+      notify.error(err, {
+        fallback: 'Սերվերի սխալ։ Փորձեք մի փոքր ուշ։',
+        forceHy: true,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -55,11 +68,10 @@ export function AdminLoginPage() {
 
   const handle2FASubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
 
     const cleanCode = totpCode.replace(/\D/g, '');
     if (cleanCode.length !== 6) {
-      setErrorMessage('Խնդրում ենք մուտքագրել Google Authenticator-ի 6-նիշանոց կոդը');
+      notify.warning('Խնդրում ենք մուտքագրել Google Authenticator-ի 6-նիշանոց կոդը');
       return;
     }
 
@@ -68,14 +80,23 @@ export function AdminLoginPage() {
       const result = await verifyLogin2FA({ mfaToken, totpCode: cleanCode });
 
       if (result.status === 'ERROR') {
-        setErrorMessage(result.message);
+        notify.error(result.message, {
+          fallback: 'Սխալ 6-նիշանոց կոդ',
+          forceHy: true,
+        });
       } else if (result.status === 'SUCCESS') {
-        await navigate({ to: '/admin' });
+        notify.success('Մուտքը հաջողությամբ հաստատվեց');
+        if (onAuthenticated) {
+          onAuthenticated(result.user);
+        } else {
+          await navigate({ to: '/admin' });
+        }
       }
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : '2FA ստուգման սխալ։ Փորձեք կրկին։'
-      );
+      notify.error(err, {
+        fallback: '2FA ստուգման սխալ։ Փորձեք կրկին։',
+        forceHy: true,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -127,21 +148,6 @@ export function AdminLoginPage() {
                 : 'Բացեք Google Authenticator հավելվածը և մուտքագրեք 6-նիշանոց կոդը'}
             </p>
           </div>
-
-          <AnimatePresence mode="wait">
-            {errorMessage && (
-              <motion.div
-                key="error-banner"
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                className="mb-5 flex items-start gap-2.5 rounded-2xl bg-rose-50 border border-rose-200/80 p-3.5 text-xs font-semibold text-rose-700"
-              >
-                <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-                <span>{errorMessage}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           <AnimatePresence mode="wait">
             {step === 'credentials' ? (
@@ -266,7 +272,6 @@ export function AdminLoginPage() {
                   type="button"
                   onClick={() => {
                     setStep('credentials');
-                    setErrorMessage(null);
                     setTotpCode('');
                   }}
                   className="w-full py-2 text-xs font-bold text-slate-500 hover:text-[#112327] transition-colors cursor-pointer"

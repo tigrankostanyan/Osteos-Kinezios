@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Send, Star, X } from 'lucide-react';
+import { useNotification } from '@/context/NotificationContext';
 import { ENTITY_LIMITS } from '@/features/admin/constants/fieldLimits';
 import { apiRequest } from '@/lib/apiClient';
 
@@ -10,18 +11,17 @@ interface TestimonialReviewModalProps {
 }
 
 export function TestimonialReviewModal({ open, onClose }: TestimonialReviewModalProps) {
+  const notify = useNotification();
   const [name, setName] = useState('');
   const [caseLabel, setCaseLabel] = useState('');
   const [rating, setRating] = useState(5);
   const [quote, setQuote] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setSubmitted(false);
-    setError(null);
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -39,13 +39,12 @@ export function TestimonialReviewModal({ open, onClose }: TestimonialReviewModal
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
     if (name.trim().length < 2) {
-      setError('Խնդրում ենք մուտքագրել Ձեր անունը');
+      notify.warning('Խնդրում ենք մուտքագրել Ձեր անունը');
       return;
     }
     if (quote.trim().length < 10) {
-      setError('Խնդրում ենք գրել առնվազն 10 նիշ կարծիք');
+      notify.warning('Խնդրում ենք գրել առնվազն 10 նիշ կարծիք');
       return;
     }
 
@@ -61,16 +60,13 @@ export function TestimonialReviewModal({ open, onClose }: TestimonialReviewModal
         },
       });
       setSubmitted(true);
+      notify.success('Շնորհակալություն։ Ձեր կարծիքը ուղարկվեց և կհրապարակվի հաստատումից հետո։');
       setName('');
       setCaseLabel('');
       setRating(5);
       setQuote('');
     } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Չհաջողվեց ուղարկել կարծիքը։ Փորձեք կրկին։',
-      );
+      notify.error(err, { fallback: 'Չհաջողվեց ուղարկել կարծիքը։ Փորձեք կրկին։' });
     } finally {
       setSubmitting(false);
     }
@@ -262,8 +258,6 @@ export function TestimonialReviewModal({ open, onClose }: TestimonialReviewModal
                     </span>
                   </div>
                 </div>
-
-                {error && <p className="text-xs font-bold text-rose-600">{error}</p>}
 
                 <button
                   type="submit"

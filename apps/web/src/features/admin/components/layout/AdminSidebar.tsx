@@ -84,7 +84,6 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
 
   const handleLogout = async () => {
     await logoutAdmin();
-    await navigate({ to: '/login' });
   };
 
   const unreadBookingsCount =

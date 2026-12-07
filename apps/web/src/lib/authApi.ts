@@ -1,4 +1,5 @@
-import { ApiError, apiRequest } from '@/lib/apiClient';
+import { apiRequest } from '@/lib/apiClient';
+import { getLocalizedErrorMessage } from '@/lib/errorMessages';
 
 export type AdminRole = 'admin' | 'operator';
 
@@ -89,7 +90,7 @@ export async function loginAdmin(input: { email: string; password: string }): Pr
   } catch (err) {
     return {
       status: 'ERROR',
-      message: err instanceof ApiError ? err.message : 'Մուտքի սխալ։ Փորձեք կրկին։',
+      message: getLocalizedErrorMessage(err, 'Մուտքի սխալ։ Փորձեք կրկին։', { forceHy: true }),
     };
   }
 }
@@ -111,7 +112,7 @@ export async function verifyLogin2FA(input: {
   } catch (err) {
     return {
       status: 'ERROR',
-      message: err instanceof ApiError ? err.message : '2FA հաստատման սխալ',
+      message: getLocalizedErrorMessage(err, '2FA հաստատման սխալ', { forceHy: true }),
     };
   }
 }
@@ -139,7 +140,7 @@ export async function initiate2FASetup(): Promise<Setup2FAResult> {
   } catch (err) {
     return {
       status: 'ERROR',
-      message: err instanceof ApiError ? err.message : '2FA կարգավորման սխալ',
+      message: getLocalizedErrorMessage(err, '2FA կարգավորման սխալ', { forceHy: true }),
     };
   }
 }
@@ -163,7 +164,7 @@ export async function confirm2FASetup(input: { totpCode: string }): Promise<Veri
   } catch (err) {
     return {
       status: 'ERROR',
-      message: err instanceof ApiError ? err.message : 'Մուտքագրված 6-նիշանոց կոդը սխալ է',
+      message: getLocalizedErrorMessage(err, 'Մուտքագրված 6-նիշանոց կոդը սխալ է', { forceHy: true }),
     };
   }
 }
@@ -186,7 +187,7 @@ export async function disable2FA(input: {
   } catch (err) {
     return {
       status: 'ERROR',
-      message: err instanceof ApiError ? err.message : 'Չհաջողվեց անջատել 2FA-ն',
+      message: getLocalizedErrorMessage(err, 'Չհաջողվեց անջատել 2FA-ն', { forceHy: true }),
     };
   }
 }
