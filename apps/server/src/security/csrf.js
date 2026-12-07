@@ -3,6 +3,7 @@
 const crypto = require("crypto");
 const AppError = require("../utils/appError");
 const { isHttpsRequest } = require("../constants/session");
+const { recordAbuse } = require("../middleware/ipBlacklist");
 const CSRF_COOKIE_NAME = "_csrf";
 const CSRF_TOKEN_HEADER = "x-csrf-token";
 const CSRF_SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -200,6 +201,8 @@ function csrfProtection(req, res, next) {
   }
   const originCheck = checkTrustedOrigin(req);
   if (!originCheck.ok) {
+    // A foreign Origin on a state-changing call is a forged cross-site request.
+    recordAbuse(req.ip, `csrf:${originCheck.reason}`, 5).catch(() => {});
     return next(
       new AppError(
         "Request origin is not allowed. Please refresh the page.",

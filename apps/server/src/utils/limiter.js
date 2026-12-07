@@ -81,6 +81,22 @@ const loginLimiter = buildLimiter({
   message:
     "Too many login attempts from this IP, please try again in an hour",
 });
+// Reset-link probing: the token is 256-bit, but a tight cap keeps scanners out.
+const resetTokenLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  error: "reset_token_rate_limit",
+  message: "Too many attempts. Please try again later.",
+  details: { type: "reset_token" },
+});
+// Admin data reads: caps bulk extraction through a stolen or abused session.
+const adminReadLimiter = buildLimiter({
+  windowMs: 60 * 1000,
+  max: 90,
+  error: "admin_read_rate_limit",
+  message: "Too many requests. Please slow down.",
+  details: { type: "admin_read" },
+});
 const refreshLimiter = buildLimiter({
   windowMs: 60 * 1000,
   max: 30,
@@ -156,6 +172,8 @@ module.exports = {
   buildLimiter,
   isInternalSsrRequest,
   loginLimiter,
+  resetTokenLimiter,
+  adminReadLimiter,
   mfaChallengeLimiter,
   refreshLimiter,
   contactLimiter,

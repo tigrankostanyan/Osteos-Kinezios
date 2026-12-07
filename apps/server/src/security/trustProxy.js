@@ -1,4 +1,13 @@
+// TRUST_PROXY overrides the default: a hop count ("2") or a comma-separated
+// list of proxy IPs/CIDRs. Set it to match the real chain (e.g. nginx behind
+// Vercel) so req.ip is the visitor, not the proxy; otherwise rate limits and
+// IP blocks would act on the proxy address.
 const trustProxy = () => {
+  const override = String(process.env.TRUST_PROXY || "").trim();
+  if (override) {
+    if (/^\d+$/.test(override)) return Number(override);
+    return override.split(",").map((s) => s.trim()).filter(Boolean);
+  }
   if (process.env.NODE_ENV === "production") {
     return ["loopback", "linklocal", "uniquelocal"];
   }

@@ -1,16 +1,47 @@
+const fs = require("fs");
 const Sequelize = require("sequelize");
 const mysql = require("mysql2/promise");
 const dbName = process.env.DB_NAME;
 const dbUsername = process.env.DB_USERNAME;
 const dbPassword = process.env.DB_PASSWORD;
 // 'localhost' may resolve to ::1 first and slow/fail the connect; use IPv4.
-const dbHost =
-  process.env.DB_HOST === "localhost" ? "127.0.0.1" : process.env.DB_HOST;
+const rawHost = String(process.env.DB_HOST || "localhost").trim();
+const dbHost = rawHost === "localhost" ? "127.0.0.1" : rawHost;
 const dbPort = Number(process.env.DB_PORT) || 3306;
+
+// cPanel / CloudLinux shared hosting often exposes MySQL only on a Unix socket
+// (skip-networking -> ECONNREFUSED on 127.0.0.1:3306). Support DB_SOCKET explicitly
+// and auto-detect standard Linux MySQL sockets in production when connecting locally.
+function resolveDbSocket() {
+  const explicit = String(process.env.DB_SOCKET || "").trim();
+  if (explicit) return explicit;
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.platform === "linux" &&
+    (rawHost === "localhost" || rawHost === "127.0.0.1")
+  ) {
+    const candidates = [
+      "/var/lib/mysql/mysql.sock",
+      "/var/run/mysqld/mysqld.sock",
+      "/tmp/mysql.sock",
+    ];
+    for (const sock of candidates) {
+      try {
+        if (fs.existsSync(sock)) return sock;
+      } catch {
+        // ignore permission errors
+      }
+    }
+  }
+  return null;
+}
+
+const dbSocket = resolveDbSocket();
 const SAFE_DB_NAME_RE = /^[a-zA-Z0-9_-]{1,64}$/;
 const dbConfig = {
-  host: dbHost,
-  port: dbPort,
+  ...(dbSocket
+    ? { dialectOptions: { socketPath: dbSocket } }
+    : { host: dbHost, port: dbPort }),
   dialect: "mysql",
   logging: false,
   pool: {
@@ -37,9 +68,11 @@ async function ensureDatabaseExists(opts = {}) {
   if (!SAFE_DB_NAME_RE.test(targetDb)) {
     throw new Error(`Invalid DB_NAME identifier: "${targetDb}"`);
   }
+  const socketPath = opts.socketPath ?? (opts.host ? null : dbSocket);
   const conn = await mysql.createConnection({
-    host: opts.host ?? dbHost,
-    port: opts.port ?? dbPort,
+    ...(socketPath
+      ? { socketPath }
+      : { host: opts.host ?? dbHost, port: opts.port ?? dbPort }),
     user: opts.user ?? dbUsername,
     password: opts.password ?? dbPassword,
     connectTimeout: 10000,

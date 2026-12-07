@@ -1,3 +1,5 @@
+const { piiField } = require("../lib/piiField");
+
 module.exports = (con, DataTypes) => {
   const Inquiry = con.define(
     "inquiries",
@@ -7,15 +9,8 @@ module.exports = (con, DataTypes) => {
         primaryKey: true,
         allowNull: false,
       },
-      phone: {
-        type: DataTypes.STRING(32),
-        allowNull: false,
-        defaultValue: "",
-      },
-      question: {
-        type: DataTypes.TEXT,
-        allowNull: false,
-      },
+      phone: piiField(DataTypes, "phone", { allowNull: false, defaultValue: "" }),
+      question: piiField(DataTypes, "question", { allowNull: false }),
       answered: {
         type: DataTypes.BOOLEAN,
         allowNull: false,

@@ -1,3 +1,5 @@
+const { piiField } = require("../lib/piiField");
+
 module.exports = (con, DataTypes) => {
   const Booking = con.define(
     "bookings",
@@ -15,18 +17,10 @@ module.exports = (con, DataTypes) => {
         type: DataTypes.STRING(40),
         allowNull: false,
       },
-      name: {
-        type: DataTypes.STRING(120),
-        allowNull: false,
-      },
-      phone: {
-        type: DataTypes.STRING(32),
-        allowNull: false,
-      },
-      email: {
-        type: DataTypes.STRING(160),
-        allowNull: true,
-      },
+      // Patient data is encrypted at rest (AES-256-GCM); see lib/piiField.js.
+      name: piiField(DataTypes, "name", { allowNull: false }),
+      phone: piiField(DataTypes, "phone", { allowNull: false }),
+      email: piiField(DataTypes, "email"),
       serviceId: {
         type: DataTypes.STRING(80),
         allowNull: false,
@@ -48,10 +42,7 @@ module.exports = (con, DataTypes) => {
         type: DataTypes.STRING(40),
         allowNull: false,
       },
-      notes: {
-        type: DataTypes.TEXT,
-        allowNull: true,
-      },
+      notes: piiField(DataTypes, "notes"),
       progress: {
         type: DataTypes.STRING(20),
         allowNull: false,

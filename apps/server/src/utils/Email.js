@@ -105,6 +105,19 @@ class Email {
     );
   }
 
+  // Security alert (new login, password changed): details are context only.
+  async sendSecurityNotice(title, message, { ip, userAgent } = {}) {
+    this.data = {
+      ...this.data,
+      title,
+      message,
+      ip: ip || "-",
+      device: String(userAgent || "-").slice(0, 160),
+      time: new Date().toLocaleString("hy-AM", { timeZone: "Asia/Yerevan" }),
+    };
+    return this.send("securityNotice", `Plus-Minus | ${title}`);
+  }
+
   async sendEmailChangedNotice(newEmail) {
     this.data = {
       ...this.data,

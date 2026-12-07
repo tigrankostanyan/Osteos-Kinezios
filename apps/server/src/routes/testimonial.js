@@ -4,6 +4,7 @@ const ctrls = require("../controllers");
 const security = require("../security");
 const { authenticate, requireRole } = require("../middleware/authenticate");
 const { adminUploadMiddleware } = require("../utils/upload");
+const { verifyTurnstile } = require("../middleware/turnstile");
 const { contactLimiter } = require("../utils/limiter");
 
 const router = Router();
@@ -13,6 +14,7 @@ router.post(
   "/submit",
   contactLimiter,
   security.csrfProtection,
+  verifyTurnstile,
   ctrls.testimonial.submitPublicTestimonial,
 );
 router.post(

@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const {
   loginLimiter,
+  resetTokenLimiter,
   refreshLimiter,
   csrfTokenLimiter,
   mfaChallengeLimiter,
@@ -64,6 +65,28 @@ router.post(
   loginLimiter,
   loginAttemptGuard("body.email"),
   ctrls.auth.signIn,
+);
+// Admin password & login recovery (5-minute single-use email token)
+router.post(
+  "/forgot-password",
+  adminIpAllowlist,
+  security.csrfProtection,
+  loginLimiter,
+  ctrls.auth.forgotPassword,
+);
+router.get(
+  "/reset-password/:token",
+  adminIpAllowlist,
+  resetTokenLimiter,
+  ctrls.auth.verifyResetToken,
+);
+router.post(
+  "/reset-password/:token",
+  adminIpAllowlist,
+  security.csrfProtection,
+  resetTokenLimiter,
+  loginLimiter,
+  ctrls.auth.resetPassword,
 );
 // Token refresh: also requires the double-submit CSRF token.
 router.post(

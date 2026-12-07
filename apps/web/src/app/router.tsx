@@ -16,6 +16,12 @@ const ProtectedAdminView = lazy(() =>
   import('@/app/ProtectedAdminView').then((m) => ({ default: m.ProtectedAdminView }))
 );
 
+const AdminResetPasswordPage = lazy(() =>
+  import('@/features/admin/auth/AdminResetPasswordPage').then((m) => ({
+    default: m.AdminResetPasswordPage,
+  }))
+);
+
 const rootRoute = createRootRoute({
   component: Outlet,
 });
@@ -76,9 +82,23 @@ const adminRoute = createRoute({
   },
 });
 
+const adminResetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/reset-password/$token',
+  component: function AdminResetPasswordRouteComponent() {
+    const { token } = adminResetPasswordRoute.useParams();
+    return (
+      <Suspense fallback={null}>
+        <AdminResetPasswordPage token={token} />
+      </Suspense>
+    );
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   publicLayoutRoute.addChildren([indexRoute, servicesRoute, pricingRoute, bookingRoute, contactRoute]),
   adminRoute,
+  adminResetPasswordRoute,
 ]);
 
 export const router = createRouter({

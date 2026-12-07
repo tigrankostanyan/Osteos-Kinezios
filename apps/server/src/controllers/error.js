@@ -71,6 +71,11 @@ function normalizeKnownError(err) {
     original: err.original,
   };
   if (isDbUnavailableError(error)) {
+    logJson("error", "db_unavailable", {
+      errorName: error.name,
+      errorCode: error.code || error.parent?.code || error.original?.code,
+      errorMessage: error.message,
+    });
     return handleDbUnavailableError();
   }
   if (error.timeout || error.code === "ETIMEDOUT") {

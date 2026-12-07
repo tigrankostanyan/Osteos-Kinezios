@@ -191,3 +191,111 @@ export async function disable2FA(input: {
     };
   }
 }
+
+export interface RequestResetResult {
+  status: 'SUCCESS' | 'ERROR';
+  message: string;
+  expiresAt?: string;
+}
+
+export interface VerifyResetTokenResult {
+  valid: boolean;
+  email?: string;
+  expiresAt?: string;
+  mfaRequired?: boolean;
+  message?: string;
+}
+
+export async function requestAdminPasswordReset(email: string): Promise<RequestResetResult> {
+  try {
+    const res = await apiRequest<{
+      message?: string;
+      expiresAt?: string;
+    }>('/api/v1/user/forgot-password', {
+      method: 'POST',
+      body: { email: email.trim().toLowerCase() },
+    });
+    return {
+      status: 'SUCCESS',
+      message:
+        res.message || 'Վերականգնման հղումն ուղարկվել է Ձեր էլ․ փոստին։ Հղումը վավեր է 5 րոպե։',
+      expiresAt: res.expiresAt,
+    };
+  } catch (err) {
+    return {
+      status: 'ERROR',
+      message: getLocalizedErrorMessage(
+        err,
+        'Չհաջողվեց ուղարկել վերականգնման հղումը։ Փորձեք կրկին։',
+        { forceHy: true },
+      ),
+    };
+  }
+}
+
+export async function verifyAdminResetToken(token: string): Promise<VerifyResetTokenResult> {
+  try {
+    const res = await apiRequest<{
+      valid?: boolean;
+      email?: string;
+      expiresAt?: string;
+      mfaRequired?: boolean;
+    }>(`/api/v1/user/reset-password/${encodeURIComponent(token)}`, {
+      method: 'GET',
+      bypassCache: true,
+    });
+    return {
+      valid: Boolean(res.valid),
+      email: res.email,
+      expiresAt: res.expiresAt,
+      mfaRequired: Boolean(res.mfaRequired),
+    };
+  } catch (err) {
+    return {
+      valid: false,
+      message: getLocalizedErrorMessage(
+        err,
+        'Վերականգնման հղումն անվավեր է կամ 5 րոպե ժամանակը լրացել է։',
+        { forceHy: true },
+      ),
+    };
+  }
+}
+
+export async function completeAdminPasswordReset(input: {
+  token: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  totpCode?: string;
+}): Promise<{ status: 'SUCCESS' | 'ERROR'; message: string }> {
+  try {
+    const res = await apiRequest<{ message?: string }>(
+      `/api/v1/user/reset-password/${encodeURIComponent(input.token)}`,
+      {
+        method: 'POST',
+        body: {
+          email: input.email.trim().toLowerCase(),
+          password: input.password,
+          confirmPassword: input.confirmPassword,
+          ...(input.totpCode ? { totpCode: input.totpCode.trim() } : {}),
+        },
+      },
+    );
+    return {
+      status: 'SUCCESS',
+      message:
+        res.message ||
+        'Նոր լոգինն ու գաղտնաբառը հաջողությամբ պահպանվեցին։ Կարող եք մուտք գործել։',
+    };
+  } catch (err) {
+    return {
+      status: 'ERROR',
+      message: getLocalizedErrorMessage(
+        err,
+        'Չհաջողվեց թարմացնել մուտքի տվյալները։ Փորձեք կրկին։',
+        { forceHy: true },
+      ),
+    };
+  }
+}

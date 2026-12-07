@@ -17,6 +17,7 @@ const {
   IDLE_TIMEOUT_MS,
 } = require('../lib/session');
 const { logSecurityEvent, EVENT } = require('../utils/securityLogger');
+const { recordAbuse } = require('./ipBlacklist');
 
 // Lazy access avoids the models/index -> rateLimiter -> models cycle.
 function getUser() { return require('../models').models.User; }
@@ -111,6 +112,8 @@ async function authenticate(req, res, next) {
     } catch (err) {
       console.error('[authenticate] failed to destroy hijacked session:', err);
     }
+    // A valid token presented from a different browser: likely stolen.
+    recordAbuse(req.ip, 'session_ua_mismatch', 8).catch(() => {});
     logSecurityEvent(EVENT.FINGERPRINT_MISMATCH, {
       ip:        req.ip,
       userId:    session.user_id,
@@ -128,6 +131,8 @@ async function authenticate(req, res, next) {
 
   if (!timingSafeCompare(session.session_sig, sessionSig)) {
     await invalidateSession(session._tokenHash, 'suspicious').catch(() => {});
+    // The token is known but the second cookie is not: clear hijack attempt.
+    recordAbuse(req.ip, 'session_sig_mismatch', 13).catch(() => {});
     logSecurityEvent(EVENT.SIG_MISMATCH, {
       ip:        req.ip,
       userId:    session.user_id,

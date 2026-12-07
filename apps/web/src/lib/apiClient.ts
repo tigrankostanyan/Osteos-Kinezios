@@ -1,3 +1,4 @@
+import { getTurnstileToken, isTurnstileProtected } from './turnstile';
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -134,7 +135,7 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const {
     method = 'GET',
-    body,
+    body: rawBody,
     timeoutMs = 12_000,
     credentials = 'include',
     cache = 'no-store',
@@ -144,6 +145,12 @@ export async function apiRequest<T>(
   if (MUTATING_METHODS.has(method)) {
     invalidateApiCache();
   }
+
+  // Public forms carry a one-time Turnstile token when it is configured.
+  const body =
+    isTurnstileProtected(url, method) && rawBody && typeof rawBody === 'object'
+      ? { ...(rawBody as Record<string, unknown>), turnstileToken: await getTurnstileToken() }
+      : rawBody;
 
   const resolvedUrl = resolveApiUrl(url);
   const canCoalesce = isCacheableGet(url, method, bypassCache);

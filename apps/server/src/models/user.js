@@ -3,10 +3,7 @@ const {
   hashPassword,
   verifyPassword,
 } = require("../utils/password");
-const {
-  normalizeArmenianPhone,
-  isValidArmenianPhone,
-} = require("../utils/phone");
+
 module.exports = (con, DataTypes) => {
   const User = con.define(
     "users",
@@ -20,33 +17,9 @@ module.exports = (con, DataTypes) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
-      phone: {
-        type: DataTypes.STRING,
-        allowNull: true,
-        defaultValue: null,
-        set(value) {
-          const norm = normalizeArmenianPhone(value);
-          this.setDataValue("phone", norm || null);
-        },
-        validate: {
-          isArmenianPhone(value) {
-            if (!isValidArmenianPhone(value, { allowEmpty: true })) {
-              throw new Error(
-                "Հեռախոսահամարը պետք է լինի 0xxxxxxxx կամ +374 xx xxxxxx",
-              );
-            }
-          },
-        },
-      },
-      address: DataTypes.STRING,
-      deliveryDistrict: {
-        type: DataTypes.STRING,
-        allowNull: true,
-        defaultValue: "Ք․ Արթիկ",
-      },
       role: {
-        type: DataTypes.ENUM("user", "manager", "courier", "admin"),
-        defaultValue: "user",
+        type: DataTypes.ENUM("admin", "operator", "user"),
+        defaultValue: "admin",
       },
       email: {
         type: DataTypes.STRING,
@@ -60,18 +33,6 @@ module.exports = (con, DataTypes) => {
       passwordChangedAt: DataTypes.DATE,
       passwordResetToken: DataTypes.STRING,
       passwordResetExpires: DataTypes.DATE,
-      login_token: {
-        type: DataTypes.STRING,
-        allowNull: true,
-      },
-      googleId: {
-        type: DataTypes.STRING,
-        allowNull: true,
-      },
-      avatar: {
-        type: DataTypes.STRING(500),
-        allowNull: true,
-      },
       disabledAt: {
         type: DataTypes.DATE,
         allowNull: true,
@@ -131,19 +92,9 @@ module.exports = (con, DataTypes) => {
         type: DataTypes.DATE,
         allowNull: true,
       },
-      date: {
-        type: DataTypes.DATE,
-        defaultValue: con.literal("CURRENT_TIMESTAMP"),
-        allowNull: false,
-      },
       deleted: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,
-      },
-      sortControl: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 0,
       },
     },
     {
@@ -157,13 +108,8 @@ module.exports = (con, DataTypes) => {
         { fields: ["role"] },
         { fields: ["deleted"] },
         { unique: true, fields: ["email"] },
-        { unique: true, fields: ["googleId"] },
       ],
       hooks: {
-        beforeCreate: async (user) => {
-          const max = await User.max("sortControl");
-          user.sortControl = (max || 0) + 1;
-        },
         // Rehash with Argon2id whenever the password changes (AUTH-02).
         beforeSave: async (user) => {
           if (user.changed("password")) {
@@ -172,12 +118,10 @@ module.exports = (con, DataTypes) => {
             user.passwordResetToken = null;
             user.passwordResetExpires = null;
             user.sessionVersion = (user.sessionVersion || 0) + 1;
-            user.login_token = null;
           }
           // Increment on role change too (demotion protection)
           if (user.changed("role") && !user.isNewRecord) {
             user.sessionVersion = (user.sessionVersion || 0) + 1;
-            user.login_token = null;
           }
         },
         afterCreate: async (user) => {
@@ -192,11 +136,13 @@ module.exports = (con, DataTypes) => {
               });
             }
           } catch {
+            // ignore
           }
         },
       },
     },
   );
+
   // Argon2id for new hashes, bcrypt for legacy ones (AUTH-02).
   User.prototype.correctPassword = function (candidatePassword) {
     return verifyPassword(candidatePassword, this.password);
@@ -212,7 +158,7 @@ module.exports = (con, DataTypes) => {
       .createHash("sha256")
       .update(resetToken)
       .digest("hex");
-    this.passwordResetExpires = new Date(Date.now() + 10 * 60 * 1000);
+    this.passwordResetExpires = new Date(Date.now() + 5 * 60 * 1000);
     return resetToken;
   };
   User.prototype.toJSON = function () {
@@ -220,9 +166,7 @@ module.exports = (con, DataTypes) => {
     delete values.password;
     delete values.passwordResetToken;
     delete values.passwordResetExpires;
-    delete values.login_token;
     delete values.deleted;
-    delete values.googleId;
     delete values.sessionVersion;
     delete values.disabledAt;
     // MFA secrets must never leave the server, like password.

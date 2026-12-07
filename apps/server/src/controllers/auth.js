@@ -22,6 +22,8 @@ const {
 const { logSecurityEvent, EVENT } = require("../utils/securityLogger");
 const { isAdminMfaMandatory } = require("../middleware/authenticate");
 const { parseAllowlist, normalizeIp } = require("../middleware/adminIpAllowlist");
+const { recordAbuse } = require("../middleware/ipBlacklist");
+const redis = require("../utils/redisClient");
 const DB = require("../models");
 const { User } = DB.models;
 const { Op } = DB.Sequelize;
@@ -32,12 +34,26 @@ function safeUserDTO(user) {
   delete dto.password;
   delete dto.passwordResetToken;
   delete dto.passwordResetExpires;
-  delete dto.login_token;
   delete dto.sessionVersion;
-  delete dto.googleId;
   delete dto.disabledAt;
   delete dto.deleted;
   return dto;
+}
+// Fire-and-forget security alert; a mail failure must never break auth flows.
+function notifyAdmin(user, req, title, message) {
+  if (!user?.email || !Email.isConfigured()) return;
+  try {
+    new Email(user, "")
+      .sendSecurityNotice(title, message, {
+        ip: req.ip,
+        userAgent: req.headers["user-agent"],
+      })
+      .catch((err) =>
+        console.error("[AUTH] security notice failed:", err?.message || err),
+      );
+  } catch (err) {
+    console.error("[AUTH] security notice failed:", err?.message || err);
+  }
 }
 function sendAuthResponse(
   res,
@@ -78,6 +94,8 @@ exports.signIn = catchAsync(async (req, res, next) => {
   if (!user || !passwordValid || user.role !== "admin") {
     // Feed the per-(identifier, IP) lockout counter when the guard is mounted.
     req.recordLoginFailure?.();
+    // Each failed login is an abuse strike: ~9 failures in 10 minutes block the IP.
+    recordAbuse(req.ip, "login_failure", 3).catch(() => {});
     logSecurityEvent(
       EVENT.LOGIN_FAILURE,
       {
@@ -145,6 +163,7 @@ exports.signIn = catchAsync(async (req, res, next) => {
   });
   // Record success too: the row is part of the brute-force audit trail.
   req.recordLoginSuccess?.();
+  notifyAdmin(user, req, "Նոր մուտք ադմին պանել", "Ձեր ադմինի հաշվով կատարվել է նոր մուտք։");
   sendAuthResponse(res, req, {
     user,
   });
@@ -347,7 +366,6 @@ exports.disableUser = catchAsync(async (req, res, next) => {
   }
   user.disabledAt = new Date();
   user.sessionVersion = (user.sessionVersion || 0) + 1;
-  user.login_token = null;
   await user.save({ validateBeforeSave: false });
   await revokeAllUserSessions(user.id, "admin_action");
   logSecurityEvent(EVENT.USER_DISABLED, {
@@ -368,7 +386,6 @@ exports.updatePassword = catchAsync(async (req, res, next) => {
       "name",
       "email",
       "password",
-      "login_token",
       "role",
       "sessionVersion",
       "mfaSecret",
@@ -393,6 +410,7 @@ exports.updatePassword = catchAsync(async (req, res, next) => {
       },
       "warn",
     );
+    recordAbuse(req.ip, "wrong_current_password", 3).catch(() => {});
     const err = new AppError("Ընթացիկ գաղտնաբառը սխալ է", 401);
     err.code = "INVALID_PASSWORD";
     return next(err);
@@ -454,11 +472,325 @@ exports.updatePassword = catchAsync(async (req, res, next) => {
     req,
   });
   await createSessionAndSetCookies(user, req, res);
+  notifyAdmin(user, req, "Գաղտնաբառը փոխվել է", "Ադմինի գաղտնաբառը հաջողությամբ փոխվել է։");
   const fullUser =
     (await User.findByPk(user.id, {
       include: [{ model: DB.models.File, as: "files" }],
     })) || user;
   sendAuthResponse(res, req, {
     user: fullUser,
+  });
+});
+
+const RESET_TTL_MS = 5 * 60 * 1000;
+const RESET_RESEND_COOLDOWN_MS = 60 * 1000;
+const RESET_MAX_FAILS_PER_TOKEN = 5;
+
+// The reset link host comes only from server configuration. Falling back to the
+// request Origin/Host header would let an attacker poison the emailed link.
+function resolveResetBaseUrl() {
+  const configured =
+    process.env.ADMIN_URL || process.env.FRONTEND_URL || process.env.CLIENT_URL;
+  if (configured) return String(configured).trim().replace(/\/+$/, "");
+  if (process.env.NODE_ENV === "production") {
+    throw new AppError("Reset URL is not configured", 500, "RESET_URL_MISSING");
+  }
+  return "http://localhost:5173";
+}
+
+function hashResetToken(rawToken) {
+  return crypto
+    .createHash("sha256")
+    .update(String(rawToken || "").trim())
+    .digest("hex");
+}
+
+function invalidResetTokenError(req, reason) {
+  // Guessing reset tokens is hostile: five bad guesses block the address.
+  recordAbuse(req.ip, `reset_token_${reason}`, 5).catch(() => {});
+  logSecurityEvent(
+    EVENT.SUSPICIOUS_ACTIVITY,
+    {
+      ip: req.ip,
+      userAgent: req.headers["user-agent"],
+      details: { reason: `reset_token_${reason}` },
+      req,
+    },
+    "warn",
+  );
+  return new AppError(
+    "Վերականգնման հղումն անվավեր է կամ ժամկետանց։",
+    400,
+    "RESET_TOKEN_EXPIRED",
+  );
+}
+
+async function findResetUser(rawToken, attributes) {
+  return User.findOne({
+    where: {
+      role: "admin",
+      disabledAt: null,
+      passwordResetToken: hashResetToken(rawToken),
+      passwordResetExpires: { [Op.gt]: new Date() },
+    },
+    ...(attributes ? { attributes } : {}),
+  });
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Always answers identically, whether or not the address belongs to the admin,
+// so the endpoint cannot be used to discover the admin login.
+exports.forgotPassword = catchAsync(async (req, res, next) => {
+  const email =
+    typeof req.body?.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "";
+
+  if (
+    !email ||
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
+  ) {
+    return next(new AppError("Խնդրում ենք մուտքագրել վավեր էլ․ հասցե", 400));
+  }
+
+  const genericResponse = () =>
+    res.status(200).json({
+      status: "success",
+      message:
+        "Եթե նշված էլ․ փոստը համապատասխանում է ադմինիստրատորի հաշվին, վերականգնման հղումը ուղարկվել է։ Հղումը վավեր է 5 րոպե։",
+      expiresAt: new Date(Date.now() + RESET_TTL_MS),
+    });
+
+  const user = await User.findOne({
+    where: { email, role: "admin", disabledAt: null },
+  });
+
+  if (!user) {
+    recordAbuse(req.ip, "reset_unknown_email", 3).catch(() => {});
+    logSecurityEvent(
+      EVENT.SUSPICIOUS_ACTIVITY,
+      {
+        ip: req.ip,
+        userAgent: req.headers["user-agent"],
+        details: { reason: "reset_requested_unknown_email" },
+        req,
+      },
+      "warn",
+    );
+    await sleep(150 + Math.floor(Math.random() * 150));
+    return genericResponse();
+  }
+
+  // Per-account cooldown: stops mailbox flooding and token churn.
+  const issuedAgoMs = user.passwordResetExpires
+    ? RESET_TTL_MS - (new Date(user.passwordResetExpires).getTime() - Date.now())
+    : Infinity;
+  if (issuedAgoMs < RESET_RESEND_COOLDOWN_MS) {
+    return genericResponse();
+  }
+
+  if (!Email.isConfigured()) {
+    console.error("[AUTH] password reset requested but SMTP is not configured");
+    return genericResponse();
+  }
+
+  const baseUrl = resolveResetBaseUrl();
+  const resetToken = user.createPasswordResetToken();
+  await user.save({ fields: ["passwordResetToken", "passwordResetExpires"] });
+  const resetUrl = `${baseUrl}/admin/reset-password/${resetToken}`;
+
+  logSecurityEvent(EVENT.PASSWORD_CHANGED, {
+    userId: user.id,
+    ip: req.ip,
+    userAgent: req.headers["user-agent"],
+    details: { action: "password_reset_requested", deliveredVia: "email" },
+    req,
+  });
+
+  // Sent in the background so response timing does not reveal the account.
+  new Email(user, resetUrl)
+    .sendPasswordReset()
+    .catch(async (err) => {
+      console.error("[AUTH] reset email failed:", err?.message || err);
+      await User.update(
+        { passwordResetToken: null, passwordResetExpires: null },
+        { where: { id: user.id } },
+      ).catch(() => {});
+    });
+
+  return genericResponse();
+});
+
+exports.verifyResetToken = catchAsync(async (req, res, next) => {
+  const rawToken = String(req.params?.token || "").trim();
+  if (!/^[0-9a-f]{64}$/i.test(rawToken)) {
+    return next(invalidResetTokenError(req, "malformed"));
+  }
+
+  const user = await findResetUser(rawToken, [
+    "id",
+    "email",
+    "passwordResetExpires",
+    "mfaEnabledAt",
+  ]);
+  if (!user) {
+    return next(invalidResetTokenError(req, "invalid"));
+  }
+
+  res.status(200).json({
+    status: "success",
+    valid: true,
+    email: user.email,
+    mfaRequired: Boolean(user.mfaEnabledAt),
+    expiresAt: user.passwordResetExpires,
+  });
+});
+
+exports.resetPassword = catchAsync(async (req, res, next) => {
+  const rawToken = String(req.params?.token || "").trim();
+  if (!/^[0-9a-f]{64}$/i.test(rawToken)) {
+    return next(invalidResetTokenError(req, "malformed"));
+  }
+
+  const user = await findResetUser(rawToken);
+  if (!user) {
+    return next(invalidResetTokenError(req, "invalid"));
+  }
+
+  const hashedToken = hashResetToken(rawToken);
+  const failKey = `reset_fail:${hashedToken}`;
+
+  const burnToken = async () => {
+    await User.update(
+      { passwordResetToken: null, passwordResetExpires: null },
+      { where: { id: user.id } },
+    ).catch(() => {});
+  };
+
+  const priorFails = Number(await redis.get(failKey).catch(() => 0)) || 0;
+  if (priorFails >= RESET_MAX_FAILS_PER_TOKEN) {
+    await burnToken();
+    return next(invalidResetTokenError(req, "too_many_attempts"));
+  }
+
+  const newEmail =
+    typeof req.body?.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : user.email;
+  const newPassword =
+    typeof req.body?.password === "string" ? req.body.password : "";
+  const confirmPassword =
+    typeof req.body?.confirmPassword === "string"
+      ? req.body.confirmPassword
+      : newPassword;
+
+  // Second factor: the mailbox alone must not be enough to take over the admin.
+  if (user.mfaEnabledAt) {
+    const totpCode = String(req.body?.totpCode || "").trim();
+    const mfaCheck = await require("./mfa").verifyAndConsumeTotp(user, totpCode);
+    if (!mfaCheck.valid) {
+      const fails = await redis.incr(failKey).catch(() => 0);
+      if (fails === 1) await redis.expire(failKey, 10 * 60).catch(() => {});
+      if (fails >= RESET_MAX_FAILS_PER_TOKEN) await burnToken();
+      recordAbuse(req.ip, "reset_mfa_failure", 5).catch(() => {});
+      logSecurityEvent(
+        EVENT.LOGIN_FAILURE,
+        {
+          userId: user.id,
+          ip: req.ip,
+          details: { reason: `mfa_${mfaCheck.reason}`, action: "password_reset" },
+          req,
+        },
+        "warn",
+      );
+      return next(
+        new AppError(
+          "Անհրաժեշտ է վավեր 6-նիշանոց Google Authenticator կոդ։",
+          400,
+          "MFA_INVALID_CODE",
+        ),
+      );
+    }
+  }
+
+  if (
+    !newEmail ||
+    newEmail.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(newEmail)
+  ) {
+    return next(new AppError("Խնդրում ենք մուտքագրել վավեր նոր էլ․ հասցե", 400));
+  }
+
+  const policyProblems = passwordPolicyProblems(newPassword);
+  if (policyProblems.length > 0) {
+    return next(new AppError(policyProblems.join(". "), 400, "WEAK_PASSWORD"));
+  }
+
+  if (newPassword !== confirmPassword) {
+    return next(new AppError("Գաղտնաբառերը չեն համընկնում", 400));
+  }
+
+  if (newEmail !== user.email) {
+    const conflict = await User.findOne({
+      where: { email: newEmail, id: { [Op.ne]: user.id } },
+    });
+    if (conflict) {
+      return next(
+        new AppError("Այս էլ․ հասցեն արդեն օգտագործվում է", 409, "EMAIL_IN_USE"),
+      );
+    }
+  }
+
+  const hashedPassword = await hashPassword(newPassword);
+  // Single-use: the token is consumed atomically with the password change; if a
+  // parallel request already consumed it, no row matches and nothing is changed.
+  const [changed] = await User.update(
+    {
+      email: newEmail,
+      password: hashedPassword,
+      passwordChangedAt: new Date(),
+      passwordResetToken: null,
+      passwordResetExpires: null,
+      sessionVersion: (user.sessionVersion || 0) + 1,
+    },
+    { where: { id: user.id, passwordResetToken: hashedToken } },
+  );
+  if (!changed) {
+    return next(invalidResetTokenError(req, "reused"));
+  }
+  await redis.del(failKey).catch(() => {});
+
+  await revokeAllUserSessions(user.id, "password_reset");
+
+  if (DB.models.LoginAttempt) {
+    await DB.models.LoginAttempt.destroy({
+      where: { identifier: { [Op.in]: [user.email, newEmail] } },
+    }).catch(() => {});
+  }
+
+  logSecurityEvent(EVENT.PASSWORD_CHANGED, {
+    userId: user.id,
+    ip: req.ip,
+    userAgent: req.headers["user-agent"],
+    details: { method: "email_reset_link", emailChanged: newEmail !== user.email },
+    req,
+  });
+
+  notifyAdmin(
+    { ...user.get(), email: newEmail },
+    req,
+    "Մուտքի տվյալները վերականգնվել են",
+    "Ադմինի լոգինն ու գաղտնաբառը վերականգնվել են reset հղմամբ։",
+  );
+  if (newEmail !== user.email) {
+    notifyAdmin(user, req, "Ադմինի էլ․ հասցեն փոխվել է", `Նոր հասցեն՝ ${newEmail}։`);
+  }
+
+  res.status(200).json({
+    status: "success",
+    message:
+      "Նոր լոգինն ու գաղտնաբառը հաջողությամբ պահպանվեցին։ Կարող եք մուտք գործել։",
   });
 });

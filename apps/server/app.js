@@ -7,7 +7,7 @@ const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const compression = require("compression");
 process.env.UV_THREADPOOL_SIZE = 32;
-dotenv.config({ path: path.join(__dirname, ".env"), override: true });
+dotenv.config({ path: path.join(__dirname, ".env") });
 const security = require("./src/security");
 const redis = require("./src/utils/redisClient");
 const Server = require("./src/utils/server");

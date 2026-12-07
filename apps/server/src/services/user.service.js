@@ -40,10 +40,7 @@ async function getAll({ excludeRoles = [] } = {}) {
     : {};
   const users = await repo.findAll({
     where,
-    order: [
-      ["sortControl", "ASC"],
-      ["id", "ASC"],
-    ],
+    order: [["id", "ASC"]],
     limit: MAX_ALL_USERS,
   });
   await cache.set(cacheKey, users, USERS_TTL);
@@ -81,9 +78,6 @@ async function listPaged(
       "id",
       "name",
       "email",
-      "phone",
-      "address",
-      "deliveryDistrict",
       "role",
       "createdAt",
     ],

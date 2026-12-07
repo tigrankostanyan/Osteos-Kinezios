@@ -3,12 +3,10 @@ const PROTECTED_FIELDS = [
   "id",
   "password",
   "role",
-  "login_token",
   "passwordResetToken",
   "passwordResetExpires",
   "passwordChangedAt",
   "deleted",
-  "date",
   "sessionVersion",
   "disabledAt",
   "mfaSecret",
@@ -18,10 +16,7 @@ const PROTECTED_FIELDS = [
 ];
 const USER_ALLOWED_FIELDS = [
   "name",
-  "phone",
   "email",
-  "address",
-  "deliveryDistrict",
 ];
 const ADMIN_ALLOWED_FIELDS = [
   ...USER_ALLOWED_FIELDS,

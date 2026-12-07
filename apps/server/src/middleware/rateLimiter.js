@@ -199,6 +199,7 @@ async function suspiciousSessionDetector(req, res, next) {
       // Same token from multiple IPs: likely stolen or proxied.
       await invalidateSession(tokenHash, 'suspicious').catch(() => {});
       await redis.del(redisKey).catch(() => {});
+      recordAbuse(req.ip, 'multi_ip_session', 13).catch(() => {});
 
       logSecurityEvent(EVENT.SUSPICIOUS_ACTIVITY, {
         ip:      req.ip,
