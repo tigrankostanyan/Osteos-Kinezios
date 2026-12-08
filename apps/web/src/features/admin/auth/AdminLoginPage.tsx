@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { LogoMark } from '@/components/layout/LogoMark';
+import { usePublicBrand } from '@/features/admin/auth/usePublicBrand';
 import { useNotification } from '@/context/NotificationContext';
 import {
   loginAdmin,
@@ -30,6 +31,7 @@ interface AdminLoginPageProps {
 export function AdminLoginPage({ onAuthenticated }: AdminLoginPageProps) {
   const navigate = useNavigate();
   const notify = useNotification();
+  const { logo, brandName } = usePublicBrand();
 
   const [step, setStep] = useState<'credentials' | '2fa' | 'forgot' | 'forgot_sent'>('credentials');
   const [mfaToken, setMfaToken] = useState('');
@@ -190,11 +192,12 @@ export function AdminLoginPage({ onAuthenticated }: AdminLoginPageProps) {
           {/* Header / Brand */}
           <div className="flex flex-col items-center text-center mb-6">
             <div className="flex items-center gap-2.5 mb-3">
-              <LogoMark className="h-10 w-10 shrink-0" />
-              <span className="text-2xl font-black tracking-tight leading-none">
-                <span className="text-[#112327]">kine</span>
-                <span className="text-[#02B0AF]">zo</span>
-              </span>
+              {logo && <LogoMark src={logo} alt={brandName || 'Logo'} className="h-10 w-10 shrink-0" />}
+              {brandName && (
+                <span className="text-2xl font-black tracking-tight leading-none text-[#112327]">
+                  {brandName}
+                </span>
+              )}
             </div>
 
             <h1 className="text-xl sm:text-[22px] font-black text-[#112327] tracking-tight">

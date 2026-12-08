@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { LogoMark } from '@/components/layout/LogoMark';
+import { usePublicBrand } from '@/features/admin/auth/usePublicBrand';
 import { useNotification } from '@/context/NotificationContext';
 import { completeAdminPasswordReset, verifyAdminResetToken } from '@/lib/authApi';
 
@@ -30,6 +31,7 @@ function formatRemaining(ms: number): string {
 export function AdminResetPasswordPage({ token }: AdminResetPasswordPageProps) {
   const navigate = useNavigate();
   const notify = useNotification();
+  const { logo, brandName } = usePublicBrand();
 
   const [status, setStatus] = useState<'loading' | 'valid' | 'invalid'>('loading');
   const [invalidMessage, setInvalidMessage] = useState(
@@ -182,11 +184,12 @@ export function AdminResetPasswordPage({ token }: AdminResetPasswordPageProps) {
         <div className="rounded-[28px] bg-white p-6 xs:p-8 border border-slate-200/80 shadow-[0_18px_45px_-12px_rgba(12,35,44,0.08)]">
           <div className="flex flex-col items-center text-center mb-6">
             <div className="flex items-center gap-2.5 mb-3">
-              <LogoMark className="h-10 w-10 shrink-0" />
-              <span className="text-2xl font-black tracking-tight leading-none">
-                <span className="text-[#112327]">kine</span>
-                <span className="text-[#02B0AF]">zo</span>
-              </span>
+              {logo && <LogoMark src={logo} alt={brandName || 'Logo'} className="h-10 w-10 shrink-0" />}
+              {brandName && (
+                <span className="text-2xl font-black tracking-tight leading-none text-[#112327]">
+                  {brandName}
+                </span>
+              )}
             </div>
 
             <h1 className="text-xl sm:text-[22px] font-black text-[#112327] tracking-tight">

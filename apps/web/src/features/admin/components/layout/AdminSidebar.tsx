@@ -72,6 +72,8 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
     bookings,
     inquiries,
     testimonials,
+    settings,
+    media,
   } = useAdminStore();
 
   const [sectionsOpen, setSectionsOpen] = useState(activePage === 'sections');
@@ -126,11 +128,18 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
           onClick={() => handleSelectPage('dashboard')}
           className="flex items-center gap-2.5 text-left focus-visible:outline-none cursor-pointer group"
         >
-          <LogoMark className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-105" />
-          <span className="text-[22px] font-black tracking-tight leading-none">
-            <span className="text-[#112327]">kine</span>
-            <span className="text-[#02B0AF]">zo</span>
-          </span>
+          {media.logo && (
+            <LogoMark
+              src={media.logo}
+              alt={settings.brandName || 'Logo'}
+              className="h-8 w-8 shrink-0 transition-transform duration-200 group-hover:scale-105"
+            />
+          )}
+          {settings.brandName && (
+            <span className="text-[22px] font-black tracking-tight leading-none text-[#112327] truncate">
+              {settings.brandName}
+            </span>
+          )}
         </button>
 
         {isMobile && (
