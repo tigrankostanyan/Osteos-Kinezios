@@ -558,8 +558,7 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
   const genericResponse = () =>
     res.status(200).json({
       status: "success",
-      message:
-        "Եթե նշված էլ․ փոստը համապատասխանում է ադմինիստրատորի հաշվին, վերականգնման հղումը ուղարկվել է։ Հղումը վավեր է 5 րոպե։",
+      message: "Վերականգնման հղումն ուղարկվել է Ձեր էլ․ փոստին։",
       expiresAt: new Date(Date.now() + RESET_TTL_MS),
     });
 

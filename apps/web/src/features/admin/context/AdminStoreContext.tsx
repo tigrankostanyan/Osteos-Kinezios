@@ -179,56 +179,34 @@ export function AdminStoreProvider({
       .catch(() => {});
 
     const qs = isAdminMode ? '?includeInactive=true' : '';
-    const loadFallbackAdminData = () => import('@/features/admin/data/defaultAdminData');
-    const loadFallbackSiteConfig = () => import('@/features/admin/data/defaultSiteConfig');
 
     apiRequest<{ services?: AdminServiceItem[] }>(`/api/v1/services${qs}`)
       .then((data) => {
         if (cancelled) return;
-        if (Array.isArray(data.services) && data.services.length > 0) {
+        if (Array.isArray(data.services)) {
           setServices(
             data.services.map((s) => ({
               ...s,
               image: s.image ? resolveMediaUrl(s.image) : DEFAULT_MEDIA_URLS.services.kinesitherapy,
             }))
           );
-          return;
         }
-        void loadFallbackAdminData().then((m) => {
-          if (!cancelled) setServices((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_SERVICES));
-        });
       })
-      .catch(() => {
-        void loadFallbackAdminData().then((m) => {
-          if (!cancelled) setServices((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_SERVICES));
-        });
-      });
+      .catch(() => {});
 
     apiRequest<{ consultations?: AdminConsultationItem[] }>(`/api/v1/consultations${qs}`)
       .then((data) => {
         if (cancelled) return;
-        if (Array.isArray(data.consultations) && data.consultations.length > 0) {
+        if (Array.isArray(data.consultations)) {
           setConsultations(
             data.consultations.map((c) => ({
               ...c,
               thumbnail: c.thumbnail ? resolveMediaUrl(c.thumbnail) : DEFAULT_MEDIA_URLS.consultations.consult1,
             }))
           );
-          return;
         }
-        void loadFallbackSiteConfig().then((m) => {
-          if (!cancelled) {
-            setConsultations((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_CONSULTATIONS));
-          }
-        });
       })
-      .catch(() => {
-        void loadFallbackSiteConfig().then((m) => {
-          if (!cancelled) {
-            setConsultations((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_CONSULTATIONS));
-          }
-        });
-      });
+      .catch(() => {});
 
     apiRequest<{
       testimonials?: Array<
@@ -246,38 +224,18 @@ export function AdminStoreProvider({
               avatar: t.avatar ? resolveMediaUrl(t.avatar) : DEFAULT_MEDIA_URLS.testimonials.patient1,
             }))
           );
-          return;
         }
-        void loadFallbackAdminData().then((m) => {
-          if (!cancelled) {
-            setTestimonials((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_TESTIMONIALS));
-          }
-        });
       })
-      .catch(() => {
-        void loadFallbackAdminData().then((m) => {
-          if (!cancelled) {
-            setTestimonials((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_TESTIMONIALS));
-          }
-        });
-      });
+      .catch(() => {});
 
     apiRequest<{ faqs?: AdminFaqItem[] }>(`/api/v1/faq${qs}`)
       .then((data) => {
         if (cancelled) return;
-        if (Array.isArray(data.faqs) && data.faqs.length > 0) {
+        if (Array.isArray(data.faqs)) {
           setFaqs(data.faqs);
-          return;
         }
-        void loadFallbackSiteConfig().then((m) => {
-          if (!cancelled) setFaqs((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_FAQS));
-        });
       })
-      .catch(() => {
-        void loadFallbackSiteConfig().then((m) => {
-          if (!cancelled) setFaqs((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_FAQS));
-        });
-      });
+      .catch(() => {});
 
     return () => {
       cancelled = true;

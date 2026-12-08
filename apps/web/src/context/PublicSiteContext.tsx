@@ -111,88 +111,45 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
     if (loadedRef.current.core) return;
     loadedRef.current.core = true;
 
-    const loadCoreData = () => {
-      if (!mountedRef.current) return;
-      apiRequest<{
-        settings?: Record<string, unknown>;
-        media?: Partial<SiteMediaMap>;
-      }>('/api/v1/site-settings')
-        .then((data) => {
-          if (!mountedRef.current) return;
-          startTransition(() => {
-            if (data.settings && typeof data.settings === 'object' && Object.keys(data.settings).length > 0) {
-              setSettings((prev) => applyDbSettings(prev, data.settings!));
-            }
-            if (data.media && typeof data.media === 'object' && Object.keys(data.media).length > 0) {
-              setMedia((prev) => mergeMediaMap(prev, data.media));
-            }
-          });
-        })
-        .catch(() => {});
-
-      apiRequest<{
-        testimonials?: Array<
-          AdminTestimonialItem & { caseLabel?: string; active?: boolean }
-        >;
-        degraded?: boolean;
-      }>('/api/v1/testimonials')
-        .then((data) => {
-          if (!mountedRef.current) return;
-          if (!data.degraded && Array.isArray(data.testimonials) && data.testimonials.length > 0) {
-            startTransition(() => {
-              setTestimonials(
-                data.testimonials!.map((t) => ({
-                  ...t,
-                  caseTitle: t.caseTitle || t.caseLabel || 'Պացիենտ',
-                  isActive: t.isActive ?? t.active ?? true,
-                  avatar: t.avatar ? resolveMediaUrl(t.avatar) : DEFAULT_MEDIA_URLS.testimonials.patient1,
-                }))
-              );
-            });
-            return;
+    apiRequest<{
+      settings?: Record<string, unknown>;
+      media?: Partial<SiteMediaMap>;
+    }>('/api/v1/site-settings')
+      .then((data) => {
+        if (!mountedRef.current) return;
+        startTransition(() => {
+          if (data.settings && typeof data.settings === 'object' && Object.keys(data.settings).length > 0) {
+            setSettings((prev) => applyDbSettings(prev, data.settings!));
           }
-          void import('@/features/admin/data/defaultAdminData').then((m) => {
-            if (mountedRef.current) {
-              startTransition(() => {
-                setTestimonials((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_TESTIMONIALS));
-              });
-            }
-          });
-        })
-        .catch(() => {
-          void import('@/features/admin/data/defaultAdminData').then((m) => {
-            if (mountedRef.current) {
-              startTransition(() => {
-                setTestimonials((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_TESTIMONIALS));
-              });
-            }
-          });
+          if (data.media && typeof data.media === 'object' && Object.keys(data.media).length > 0) {
+            setMedia((prev) => mergeMediaMap(prev, data.media));
+          }
         });
-    };
+      })
+      .catch(() => {});
 
-    let idleId: number | null = null;
-    let timerId: number | null = null;
-    const schedule = () => {
-      if (typeof window.requestIdleCallback === 'function') {
-        idleId = window.requestIdleCallback(loadCoreData, { timeout: 3000 });
-      } else {
-        timerId = window.setTimeout(loadCoreData, 1500);
-      }
-    };
-
-    if (document.readyState === 'complete') {
-      schedule();
-    } else {
-      window.addEventListener('load', schedule, { once: true });
-    }
-
-    return () => {
-      window.removeEventListener('load', schedule);
-      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleId);
-      }
-      if (timerId !== null) window.clearTimeout(timerId);
-    };
+    apiRequest<{
+      testimonials?: Array<
+        AdminTestimonialItem & { caseLabel?: string; active?: boolean }
+      >;
+      degraded?: boolean;
+    }>('/api/v1/testimonials')
+      .then((data) => {
+        if (!mountedRef.current) return;
+        if (!data.degraded && Array.isArray(data.testimonials)) {
+          startTransition(() => {
+            setTestimonials(
+              data.testimonials!.map((t) => ({
+                ...t,
+                caseTitle: t.caseTitle || t.caseLabel || 'Պացիենտ',
+                isActive: t.isActive ?? t.active ?? true,
+                avatar: t.avatar ? resolveMediaUrl(t.avatar) : DEFAULT_MEDIA_URLS.testimonials.patient1,
+              }))
+            );
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const ensureServices = useCallback(() => {
@@ -202,28 +159,16 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
     apiRequest<{ services?: AdminServiceItem[] }>('/api/v1/services')
       .then((data) => {
         if (!mountedRef.current) return;
-        if (Array.isArray(data.services) && data.services.length > 0) {
+        if (Array.isArray(data.services)) {
           setServices(
             data.services.map((s) => ({
               ...s,
               image: s.image ? resolveMediaUrl(s.image) : DEFAULT_MEDIA_URLS.services.kinesitherapy,
             }))
           );
-          return;
         }
-        void import('@/features/admin/data/defaultAdminData').then((m) => {
-          if (mountedRef.current) {
-            setServices((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_SERVICES));
-          }
-        });
       })
-      .catch(() => {
-        void import('@/features/admin/data/defaultAdminData').then((m) => {
-          if (mountedRef.current) {
-            setServices((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_SERVICES));
-          }
-        });
-      });
+      .catch(() => {});
   }, []);
 
   const ensureConsultations = useCallback(() => {
@@ -233,7 +178,7 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
     apiRequest<{ consultations?: AdminConsultationItem[] }>('/api/v1/consultations')
       .then((data) => {
         if (!mountedRef.current) return;
-        if (Array.isArray(data.consultations) && data.consultations.length > 0) {
+        if (Array.isArray(data.consultations)) {
           setConsultations(
             data.consultations.map((c) => ({
               ...c,
@@ -242,21 +187,9 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
                 : DEFAULT_MEDIA_URLS.consultations.consult1,
             }))
           );
-          return;
         }
-        void import('@/features/admin/data/defaultSiteConfig').then((m) => {
-          if (mountedRef.current) {
-            setConsultations((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_CONSULTATIONS));
-          }
-        });
       })
-      .catch(() => {
-        void import('@/features/admin/data/defaultSiteConfig').then((m) => {
-          if (mountedRef.current) {
-            setConsultations((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_CONSULTATIONS));
-          }
-        });
-      });
+      .catch(() => {});
   }, []);
 
   const ensureFaqs = useCallback(() => {
@@ -266,23 +199,11 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
     apiRequest<{ faqs?: AdminFaqItem[] }>('/api/v1/faq')
       .then((data) => {
         if (!mountedRef.current) return;
-        if (Array.isArray(data.faqs) && data.faqs.length > 0) {
+        if (Array.isArray(data.faqs)) {
           setFaqs(data.faqs);
-          return;
         }
-        void import('@/features/admin/data/defaultSiteConfig').then((m) => {
-          if (mountedRef.current) {
-            setFaqs((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_FAQS));
-          }
-        });
       })
-      .catch(() => {
-        void import('@/features/admin/data/defaultSiteConfig').then((m) => {
-          if (mountedRef.current) {
-            setFaqs((prev) => (prev.length > 0 ? prev : m.DEFAULT_ADMIN_FAQS));
-          }
-        });
-      });
+      .catch(() => {});
   }, []);
 
   const value = useMemo<PublicSiteContextValue>(

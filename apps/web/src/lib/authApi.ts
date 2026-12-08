@@ -217,8 +217,7 @@ export async function requestAdminPasswordReset(email: string): Promise<RequestR
     });
     return {
       status: 'SUCCESS',
-      message:
-        res.message || 'Վերականգնման հղումն ուղարկվել է Ձեր էլ․ փոստին։ Հղումը վավեր է 5 րոպե։',
+      message: res.message || 'Վերականգնման հղումն ուղարկվել է Ձեր էլ․ փոստին։',
       expiresAt: res.expiresAt,
     };
   } catch (err) {
