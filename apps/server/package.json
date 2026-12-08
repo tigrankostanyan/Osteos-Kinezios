@@ -6,8 +6,6 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "seed": "node src/seeds/seedKinezo.js",
-    "seed:admin": "node src/seeds/seedAdmin.js",
     "migrate:status": "node src/migrations/runner.js status",
     "migrate:up": "node src/migrations/runner.js up",
     "migrate:down": "node src/migrations/runner.js down",

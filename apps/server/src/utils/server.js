@@ -82,12 +82,6 @@ module.exports = function server(app) {
     dbCheck
       .then(async () => {
         console.log("DB connection ✔️");
-        if (process.env.AUTO_SEED_ON_BOOT !== "false") {
-          const { seedKinezo } = require("../seeds/seedKinezo");
-          await seedKinezo({ includeAdmin: process.env.NODE_ENV !== "production" || Boolean(process.env.ADMIN_PASSWORD) }).catch(
-            (seedErr) => console.error("[Startup] Auto-seed error:", seedErr.message),
-          );
-        }
         startRetention();
       })
       .catch((e) => {
