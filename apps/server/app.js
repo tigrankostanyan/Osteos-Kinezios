@@ -1,25 +1,27 @@
-const fs = require("fs");
 const path = require("path");
 const dotenv = require("dotenv");
 const crypto = require("crypto");
-const express = require("express");
-const morgan = require("morgan");
-const cookieParser = require("cookie-parser");
-const compression = require("compression");
-process.env.UV_THREADPOOL_SIZE = 32;
-dotenv.config({ path: path.join(__dirname, ".env") });
 const security = require("./src/security");
 const redis = require("./src/utils/redisClient");
 const Server = require("./src/utils/server");
 const Api = require("./src/utils/api");
 const limiters = require("./src/utils/limiter");
 const ipBlacklist = require("./src/middleware/ipBlacklist");
+const express = require("express");
+const morgan = require("morgan");
+const cookieParser = require("cookie-parser");
+const compression = require("compression");
 const { deceptionMiddleware } = require("./src/middleware/deception");
 const ctrls = require("./src/controllers");
 const globalErrorHandler = ctrls.error;
 const metrics = require("./src/utils/metrics");
 const { requestLogMiddleware } = require("./src/utils/logger");
+const createImageNegotiation = require("./src/utils/imageNegotiation");
 const AppError = require("./src/utils/appError");
+
+process.env.UV_THREADPOOL_SIZE = 32;
+dotenv.config({ path: path.join(__dirname, ".env") });
+
 const app = express();
 app.disable("x-powered-by");
 
@@ -58,33 +60,9 @@ const staticOptions = {
 const publicDir = path.join(__dirname, "public");
 const publicImagesDir = path.join(publicDir, "images");
 
-// Content-negotiate AVIF/WebP siblings for legacy .png/.jpg/.jpeg image URLs
-app.use("/images", (req, res, next) => {
-  if (req.method !== "GET" && req.method !== "HEAD") return next();
-  if (!/\.(png|jpe?g)$/i.test(req.path)) return next();
-
-  const accept = req.headers.accept || "";
-  const candidates = [];
-  if (accept.includes("image/avif")) candidates.push({ ext: ".avif", type: "image/avif" });
-  if (accept.includes("image/webp")) candidates.push({ ext: ".webp", type: "image/webp" });
-  if (candidates.length === 0) return next();
-
-  const basePath = req.path.replace(/\.(png|jpe?g)$/i, "");
-  for (const candidate of candidates) {
-    const resolved = path.resolve(publicImagesDir, `.${basePath}${candidate.ext}`);
-    if (resolved.startsWith(publicImagesDir + path.sep) && fs.existsSync(resolved)) {
-      res.setHeader("Vary", "Accept");
-      res.setHeader("Content-Type", candidate.type);
-      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      return res.sendFile(resolved);
-    }
-  }
-  return next();
-});
-
-// Serve static images/
-app.use(express.static(publicDir, staticOptions));
+// Content-negotiate AVIF/WebP siblings & serve static public/
+app.use(["/images", "/api/images"], createImageNegotiation(publicImagesDir));
+app.use(["/", "/api"], express.static(publicDir, staticOptions));
 
 // Reject IPs that have been auto-blocked for abusive behaviour.
 app.use(ipBlacklist.ipBlockGuard);
@@ -134,8 +112,7 @@ function isPublicCacheableCatalogRequest(req) {
   );
 }
 
-// Must run after the cookie parser. Skip minting Set-Cookie: _csrf on public
-// cacheable catalog GETs so proxies/CDNs can cache responses safely.
+// Must run after the cookie parser. Skip minting Set-Cookie: _csrf.
 app.use((req, res, next) => {
   if (isPublicCacheableCatalogRequest(req)) {
     return next();

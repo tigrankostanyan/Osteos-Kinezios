@@ -33,12 +33,15 @@ export function resolveMediaUrl(path: string | null | undefined): string {
   return `${API_BASE_URL}${normalized}`;
 }
 
+const DEFAULT_AVATAR_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23E6F7F7'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%2302B0AF'/%3E%3Cpath d='M14 54c2.8-9.5 10.1-15 18-15s15.2 5.5 18 15' fill='%2302B0AF'/%3E%3C/svg%3E";
+
 export const DEFAULT_MEDIA_URLS = {
   logo: resolveMediaUrl('/images/site_settings/kinezo-logo.webp'),
   heroDoctor: resolveMediaUrl('/images/hero/hero-doctor.webp'),
   heroClinic: resolveMediaUrl('/images/hero/hero-clinic.webp'),
   diagnostic: resolveMediaUrl('/images/diagnostic/diagnostic.webp'),
-  specialist: resolveMediaUrl('/images/about/lead-specialist.webp'),
+  specialist: resolveMediaUrl('/images/hero/hero-doctor.webp'),
   aboutClinic: resolveMediaUrl('/images/about/about-clinic.webp'),
   aboutConsult: resolveMediaUrl('/images/about/about-consult.webp'),
   services: {
@@ -56,9 +59,9 @@ export const DEFAULT_MEDIA_URLS = {
     consult6: resolveMediaUrl('/images/consultations/consult-6.webp'),
   },
   testimonials: {
-    patient1: resolveMediaUrl('/images/testimonials/patient-1.png'),
-    patient2: resolveMediaUrl('/images/testimonials/patient-2.png'),
-    patient3: resolveMediaUrl('/images/testimonials/patient-3.png'),
+    patient1: DEFAULT_AVATAR_SVG,
+    patient2: DEFAULT_AVATAR_SVG,
+    patient3: DEFAULT_AVATAR_SVG,
   },
 } as const;
 
