@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import '@/lib/i18n';
 import '@/styles/globals.css';
 import { App } from '@/app/App';
+import { installGlobalImageFallback } from '@/lib/imageFallback';
+
+installGlobalImageFallback();
 
 // Promote preloaded Google Fonts stylesheet without blocking initial render (CSP-safe)
 const fontPreload = document.getElementById('kinezo-fonts-preload') as HTMLLinkElement | null;

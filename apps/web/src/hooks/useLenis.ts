@@ -8,12 +8,25 @@ export function getLenisInstance(): Lenis | null {
   return activeLenisInstance;
 }
 
+function shouldUseNativeScroll(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return true;
+  // Touch / mobile devices already have hardware-accelerated momentum scrolling.
+  if (window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) {
+    return true;
+  }
+  // Safari (macOS & iOS WebKit) has native 120Hz momentum scroll; Lenis wheel
+  // hijacking desyncs with WebKit's compositor and causes visible stutter.
+  const ua = navigator.userAgent;
+  const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
+  return isSafari;
+}
+
 export function useLenis(): React.MutableRefObject<Lenis | null> {
   const lenisRef = useRef<Lenis | null>(null);
   const prefersReduced = useReducedMotionSafe();
 
   useEffect(() => {
-    if (prefersReduced) {
+    if (prefersReduced || shouldUseNativeScroll()) {
       lenisRef.current = null;
       activeLenisInstance = null;
       return;
@@ -28,13 +41,12 @@ export function useLenis(): React.MutableRefObject<Lenis | null> {
       if (started || cancelled) return;
       started = true;
       window.removeEventListener('wheel', initLenis);
-      window.removeEventListener('touchstart', initLenis);
 
       void import('lenis').then(({ default: LenisCtor }) => {
         if (cancelled) return;
 
         lenis = new LenisCtor({
-          duration: 1.05,
+          duration: 1.0,
           easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           smoothWheel: true,
         });
@@ -52,12 +64,10 @@ export function useLenis(): React.MutableRefObject<Lenis | null> {
     };
 
     window.addEventListener('wheel', initLenis, { passive: true, once: true });
-    window.addEventListener('touchstart', initLenis, { passive: true, once: true });
 
     return () => {
       cancelled = true;
       window.removeEventListener('wheel', initLenis);
-      window.removeEventListener('touchstart', initLenis);
       if (rafId) window.cancelAnimationFrame(rafId);
       if (lenis) {
         lenis.destroy();

@@ -1,19 +1,18 @@
 import { Suspense, lazy, useEffect, useMemo, useRef } from 'react';
-import { ArrowUpRight, CheckCircle2, Download, Star } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/ui/Container';
-import { Reveal } from '@/components/ui/Reveal';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe';
 import { useScrollToSection } from '@/hooks/useScrollToSection';
 
 import { usePublicSite } from '@/context/PublicSiteContext';
+import { HeroRightColumn } from '@/features/hero/HeroRightColumn';
 import { getInitialAvatarStyle } from '@/features/testimonials/avatarStyle';
 import { DEFAULT_MEDIA_URLS, resolveMediaUrl } from '@/lib/apiClient';
 
 const HERO_DOCTOR_SM = resolveMediaUrl('/images/hero/hero-doctor-sm.webp');
-const HERO_CLINIC_SM = resolveMediaUrl('/images/hero/hero-clinic-sm.webp');
 
 const PwaInstallModal = lazy(() =>
   import('@/features/hero/PwaInstallModal').then((m) => ({ default: m.PwaInstallModal }))
@@ -51,28 +50,68 @@ export function Hero() {
   }, [testimonials, t]);
 
   const sectionRef = useRef<HTMLElement>(null);
+  const bgCircleRef = useRef<HTMLDivElement>(null);
+  const titleWrapRef = useRef<HTMLDivElement>(null);
+  const ctaWrapRef = useRef<HTMLDivElement>(null);
+  const tagsWrapRef = useRef<HTMLDivElement>(null);
+  const rightColRef = useRef<HTMLDivElement>(null);
+  const clinicImgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || !enableParallax) {
-      if (el) el.style.setProperty('--hero-p', '0');
+    const applyTransforms = (p: number) => {
+      if (bgCircleRef.current) {
+        bgCircleRef.current.style.transform = `translate3d(0, ${(p * -115).toFixed(2)}px, 0) scale(${(1 + p * 0.09).toFixed(4)})`;
+      }
+      if (titleWrapRef.current) {
+        titleWrapRef.current.style.transform = `translate3d(0, ${(p * -58).toFixed(2)}px, 0)`;
+      }
+      if (ctaWrapRef.current) {
+        ctaWrapRef.current.style.transform = `translate3d(0, ${(p * -78).toFixed(2)}px, 0)`;
+      }
+      if (tagsWrapRef.current) {
+        tagsWrapRef.current.style.transform = `translate3d(0, ${(p * -44).toFixed(2)}px, 0)`;
+      }
+      if (rightColRef.current) {
+        rightColRef.current.style.transform = `translate3d(0, ${(p * -80).toFixed(2)}px, 0)`;
+      }
+      if (clinicImgRef.current) {
+        clinicImgRef.current.style.transform = `translate3d(0, ${(p * -36).toFixed(2)}px, 0)`;
+      }
+    };
+
+    const clearTransforms = () => {
+      const nodes = [
+        bgCircleRef.current,
+        titleWrapRef.current,
+        ctaWrapRef.current,
+        tagsWrapRef.current,
+        rightColRef.current,
+        clinicImgRef.current,
+      ];
+      for (const node of nodes) {
+        if (node) node.style.transform = '';
+      }
+    };
+
+    if (!enableParallax) {
+      clearTransforms();
       return;
     }
 
     let current = Math.min(1, Math.max(0, window.scrollY / 380));
     let target = current;
     let rafId: number | null = null;
-    el.style.setProperty('--hero-p', current.toFixed(4));
+    applyTransforms(current);
 
     const tick = () => {
       current += (target - current) * 0.16;
       if (Math.abs(target - current) < 0.0005) {
         current = target;
-        el.style.setProperty('--hero-p', current.toFixed(4));
+        applyTransforms(current);
         rafId = null;
         return;
       }
-      el.style.setProperty('--hero-p', current.toFixed(4));
+      applyTransforms(current);
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -94,29 +133,22 @@ export function Hero() {
     <section
       ref={sectionRef}
       id="home"
-      className="bg-white pt-6 pb-4 sm:pt-10 sm:pb-6 lg:pt-12 lg:pb-8 xl:pt-14 xl:pb-8 overflow-hidden"
+      className="bg-white pt-3 pb-4 sm:pt-4 sm:pb-6 lg:pt-5 lg:pb-6 xl:pt-6 xl:pb-8 overflow-hidden"
     >
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
           {/* Main Left Bento Card */}
           <div className="lg:col-span-8 flex flex-col">
             <div className="h-full flex-1">
-              <div className="h-full sm:min-h-[580px] lg:min-h-[620px] xl:min-h-[650px] relative rounded-[24px] xs:rounded-[30px] sm:rounded-[38px] bg-[#edf5f3] overflow-hidden p-4 xs:p-6 sm:p-10 lg:p-12 flex flex-col justify-between border border-[#d6ebe6] shadow-xs">
+              <div className="h-full sm:min-h-[540px] lg:min-h-[570px] xl:min-h-[600px] relative rounded-[24px] xs:rounded-[30px] sm:rounded-[38px] bg-[#edf5f3] overflow-hidden p-4 xs:p-6 sm:p-9 lg:p-11 flex flex-col justify-between border border-[#d6ebe6] shadow-xs">
                 {/* Soft decorative background shapes (pure radial-gradients, zero filter blur) */}
                 <div
                   className="absolute -left-16 -top-16 h-72 w-72 xs:h-80 xs:w-80 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.72)_0%,rgba(255,255,255,0)_72%)] pointer-events-none"
                   aria-hidden="true"
                 />
                 <div
-                  style={
-                    enableParallax
-                      ? {
-                          transform:
-                            'translate3d(0, calc(var(--hero-p, 0) * -115px), 0) scale(calc(1 + var(--hero-p, 0) * 0.09))',
-                        }
-                      : undefined
-                  }
-                  className="hidden sm:block absolute sm:right-8 sm:top-14 sm:h-[480px] sm:w-[480px] rounded-full bg-[radial-gradient(circle_at_center,#d7eae4_0%,rgba(215,234,228,0.65)_58%,rgba(215,234,228,0)_75%)] pointer-events-none lg:will-change-transform"
+                  ref={bgCircleRef}
+                  className="hidden sm:block absolute sm:right-6 sm:top-6 sm:h-[460px] sm:w-[460px] rounded-full bg-[radial-gradient(circle_at_center,#c7e4dc_0%,rgba(205,231,224,0.72)_58%,rgba(215,234,228,0)_76%)] pointer-events-none lg:will-change-transform"
                   aria-hidden="true"
                 />
                 <div
@@ -125,17 +157,13 @@ export function Hero() {
                 />
 
                 {/* Top content - cleanly separated on the left */}
-                <div className="relative z-20 w-full sm:max-w-[350px] lg:max-w-[385px] xl:max-w-[410px]">
+                <div className="relative z-20 w-full sm:max-w-[380px] lg:max-w-[430px] xl:max-w-[470px]">
                   <div>
                     <div
-                      style={
-                        enableParallax
-                          ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -58px), 0)' }
-                          : undefined
-                      }
+                      ref={titleWrapRef}
                       className="lg:will-change-transform"
                     >
-                      <h1 className="text-[24px] xs:text-[30px] sm:text-4xl md:text-5xl lg:text-[48px] xl:text-[52px] font-black tracking-[-0.02em] text-[#0c232c] leading-[1.32] sm:leading-[1.34] break-words">
+                      <h1 className="text-[24px] xs:text-[28px] sm:text-[34px] md:text-[38px] lg:text-[40px] xl:text-[44px] font-black tracking-[-0.025em] text-[#0c232c] leading-[1.15] sm:leading-[1.16] break-words">
                         <span className="block">
                           {isHy ? settings.heroTitleLine1 : t('hero.titleLine1')}
                         </span>
@@ -155,11 +183,7 @@ export function Hero() {
                     </div>
 
                     <div
-                      style={
-                        enableParallax
-                          ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -78px), 0)' }
-                          : undefined
-                      }
+                      ref={ctaWrapRef}
                       className="mt-5 xs:mt-6 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:will-change-transform"
                     >
                       <button
@@ -190,11 +214,7 @@ export function Hero() {
 
                 {/* 4 Feature Pill Badges - responsive 1-col on <360px, 2-col on >=360px */}
                 <div
-                  style={
-                    enableParallax
-                      ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -44px), 0)' }
-                      : undefined
-                  }
+                  ref={tagsWrapRef}
                   className="mt-5 xs:mt-7 sm:mt-12 grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-2.5 w-full sm:max-w-[350px] lg:max-w-[375px] relative z-20 lg:will-change-transform"
                 >
                   {[
@@ -214,7 +234,7 @@ export function Hero() {
                 </div>
 
                 {/* Single Responsive Seated Doctor Image (mobile bottom-docked, sm+ right-bottom anchored) */}
-                <div className="relative z-10 mt-6 -mx-4 -mb-4 xs:-mx-6 xs:-mb-6 pt-4 flex items-end justify-center sm:absolute sm:right-0 sm:bottom-0 sm:top-0 sm:mt-0 sm:mx-0 sm:mb-0 sm:pt-0 sm:w-[52%] lg:w-[54%] xl:w-[52%] sm:justify-end pointer-events-none select-none overflow-hidden sm:overflow-visible">
+                <div className="relative z-10 mt-6 -mx-4 -mb-4 xs:-mx-6 xs:-mb-6 pt-4 flex items-end justify-center sm:absolute sm:right-2 sm:bottom-0 sm:top-4 sm:mt-0 sm:mx-0 sm:mb-0 sm:pt-0 sm:w-[50%] lg:w-[52%] xl:w-[50%] sm:justify-end pointer-events-none select-none overflow-hidden sm:overflow-visible">
                   {/* Mobile backdrop circle rising behind the doctor */}
                   <div
                     aria-hidden="true"
@@ -235,7 +255,7 @@ export function Hero() {
                     alt={t('hero.photoAlt')}
                     width={912}
                     height={1100}
-                    className="relative z-10 block h-[310px] xs:h-[365px] sm:h-auto sm:max-h-full w-auto max-w-[96%] sm:max-w-full object-contain object-bottom sm:object-right-bottom"
+                    className="relative z-10 block h-[330px] xs:h-[380px] sm:h-[90%] lg:h-[94%] w-full max-w-[96%] sm:max-w-full object-contain object-bottom sm:object-right-bottom"
                     loading="eager"
                     fetchpriority="high"
                     decoding="async"
@@ -246,129 +266,15 @@ export function Hero() {
           </div>
 
           {/* Right Column: 3 Stacked Cards */}
-          <div
-            style={
-              enableParallax
-                ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -80px), 0)' }
-                : undefined
-            }
-            className="lg:col-span-4 flex flex-col gap-4 sm:gap-6 justify-between lg:will-change-transform"
-          >
-            {/* Card 1: Reviews & Rating Card in Brand Teal (Live from real testimonials) */}
-            <Reveal yOffset={30} delay={0.08}>
-              <button
-                type="button"
-                onClick={() => scrollToSection('testimonials')}
-                className="w-full text-left rounded-[26px] xs:rounded-[30px] sm:rounded-[34px] p-4.5 xs:p-6 sm:p-7 bg-[#007675] hover:bg-[#006867] text-white shadow-sm flex flex-col justify-between relative overflow-hidden transition-colors cursor-pointer focus-visible:outline-none"
-              >
-                {/* Glow backdrop */}
-                <div
-                  className="pointer-events-none absolute -right-10 -bottom-10 h-36 w-36 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.16)_0%,transparent_70%)]"
-                  aria-hidden="true"
-                />
-
-                <div className="flex items-center justify-between gap-2.5 relative z-10 flex-wrap w-full">
-                  {/* Overlapping Initial Avatars matching TestimonialCard */}
-                  <div className="flex -space-x-2.5 xs:-space-x-3 items-center min-h-8 xs:min-h-9 sm:min-h-10">
-                    {reviewStats.avatars.map((avatar) => (
-                      <div
-                        key={avatar.id}
-                        title={avatar.name}
-                        aria-hidden="true"
-                        style={{ backgroundColor: avatar.backgroundColor }}
-                        className="flex h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border-2 border-white text-xs sm:text-sm font-extrabold text-white shadow-2xs select-none"
-                      >
-                        {avatar.initial}
-                      </div>
-                    ))}
-                    {reviewStats.extraCount > 0 && (
-                      <div
-                        aria-hidden="true"
-                        className="flex h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border-2 border-white bg-[#0b2428] text-[10.5px] sm:text-xs font-extrabold text-white shadow-2xs select-none"
-                      >
-                        +{reviewStats.extraCount}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Real Calculated Rating Stars */}
-                  <div className="text-right">
-                    <div className="flex items-center justify-end gap-0.5">
-                      {Array.from({ length: 5 }).map((_, idx) => (
-                        <Star
-                          key={idx}
-                          className={
-                            idx < reviewStats.filledStars
-                              ? 'h-3.5 w-3.5 sm:h-4 sm:w-4 fill-amber-300 text-amber-300'
-                              : 'h-3.5 w-3.5 sm:h-4 sm:w-4 text-white/35'
-                          }
-                        />
-                      ))}
-                    </div>
-                    <span className="mt-0.5 block text-[10.5px] xs:text-[11px] sm:text-xs font-bold text-teal-50">
-                      {t('hero.ratingSummary', {
-                        rating: reviewStats.formattedRating,
-                        count: reviewStats.count,
-                      })}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="mt-3 xs:mt-4 text-[11.5px] xs:text-xs sm:text-[13px] text-white font-medium leading-relaxed relative z-10">
-                  {isHy ? settings.heroRatingDesc : t('hero.ratingDesc')}
-                </p>
-              </button>
-            </Reveal>
-
-            {/* Card 2: Clinic Session Photo */}
-            <Reveal yOffset={30} delay={0.15} className="flex-1 flex flex-col">
-              <div className="rounded-[26px] xs:rounded-[30px] sm:rounded-[34px] overflow-hidden relative shadow-sm border border-gray-100 flex-1 min-h-[170px] xs:min-h-[190px] sm:min-h-[220px]">
-                <img
-                  style={
-                    enableParallax
-                      ? { transform: 'translate3d(0, calc(var(--hero-p, 0) * -36px), 0)' }
-                      : undefined
-                  }
-                  src={media.heroClinic}
-                  srcSet={
-                    media.heroClinic === DEFAULT_MEDIA_URLS.heroClinic
-                      ? `${HERO_CLINIC_SM} 704w, ${DEFAULT_MEDIA_URLS.heroClinic} 1128w`
-                      : undefined
-                  }
-                  sizes={media.heroClinic === DEFAULT_MEDIA_URLS.heroClinic ? '(max-width: 1023px) 92vw, 400px' : undefined}
-                  alt="KINEZO Clinic"
-                  width={600}
-                  height={400}
-                  className="w-full h-[115%] -mt-[5%] object-cover lg:will-change-transform"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </Reveal>
-
-            {/* Card 3: Dark Stats Metric Card */}
-            <Reveal yOffset={30} delay={0.22}>
-              <div className="rounded-[24px] xs:rounded-[30px] sm:rounded-[34px] p-4 xs:p-6 sm:p-7 bg-[#112327] text-white shadow-sm grid grid-cols-2 gap-2.5 xs:gap-5 border border-[#1e3439]">
-                <div className="border-r border-white/10 pr-2 xs:pr-4 min-w-0">
-                  <div className="text-xl xs:text-3xl sm:text-4xl font-black text-white tracking-tight leading-none">
-                    {isHy ? settings.heroStat1Num : t('hero.stat1Num')}
-                  </div>
-                  <div className="mt-1.5 xs:mt-2 text-[10.5px] xs:text-xs text-gray-300 font-medium leading-tight break-words">
-                    {isHy ? settings.heroStat1Text : t('hero.stat1Text')}
-                  </div>
-                </div>
-
-                <div className="pl-1.5 xs:pl-2 min-w-0">
-                  <div className="text-xl xs:text-3xl sm:text-4xl font-black text-white tracking-tight leading-none">
-                    {isHy ? settings.heroStat2Num : t('hero.stat2Num')}
-                  </div>
-                  <div className="mt-1.5 xs:mt-2 text-[10.5px] xs:text-xs text-gray-300 font-medium leading-tight break-words">
-                    {isHy ? settings.heroStat2Text : t('hero.stat2Text')}
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </div>
+          <HeroRightColumn
+            rightColRef={rightColRef}
+            clinicImgRef={clinicImgRef}
+            reviewStats={reviewStats}
+            settings={settings}
+            heroClinicUrl={media.heroClinic}
+            isHy={isHy}
+            onScrollToTestimonials={() => scrollToSection('testimonials')}
+          />
         </div>
       </Container>
 

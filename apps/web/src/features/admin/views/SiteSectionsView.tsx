@@ -15,7 +15,7 @@ import { HeroSectionTab } from './site-sections/HeroSectionTab';
 
 const SECTION_META: Record<AdminSectionId, { title: string; subtitle: string }> = {
   hero: {
-    title: 'Գլխավոր էկրան (Hero)',
+    title: 'Գլխավոր հատված (Hero)',
     subtitle: 'Խմբագրեք գլխավոր էկրանի վերնագրերը, նկարները, կոճակները և թվային ցուցանիշները',
   },
   diagnostic: {

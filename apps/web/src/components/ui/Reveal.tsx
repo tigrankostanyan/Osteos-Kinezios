@@ -20,12 +20,14 @@ export function Reveal({
   const shouldReduceMotion = useReducedMotionSafe();
   const outerRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
     if (shouldReduceMotion || visible) return;
     const el = outerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
       setVisible(true);
+      setSettled(true);
       return;
     }
 
@@ -60,15 +62,23 @@ export function Reveal({
   return (
     <div ref={outerRef} className={cn('min-w-0', className)}>
       <div
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget && visible && !settled) {
+            setSettled(true);
+          }
+        }}
         style={{
           transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${Math.min(yOffset, 24)}px, 0)`,
-          transitionProperty: 'transform',
+          transitionProperty: settled ? 'none' : 'transform',
           transitionDuration: `${duration}s`,
           transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
           transitionDelay: `${clampedDelay}s`,
+          willChange: settled ? 'auto' : 'transform',
+          backfaceVisibility: 'hidden',
+          WebkitBackfaceVisibility: 'hidden',
         }}
         className={cn(
-          'min-w-0 h-full will-change-transform',
+          'min-w-0 h-full',
           isFlexCol && 'flex flex-1 flex-col',
           spaceYClasses
         )}

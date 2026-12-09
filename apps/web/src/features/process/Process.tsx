@@ -52,15 +52,15 @@ export function Process() {
       {/* Subtle Atmospheric Center Teal Glow (matching FAQ dark canvas) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[820px] max-w-[92vw] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(2,176,175,0.16)_0%,rgba(2,176,175,0.06)_44%,transparent_72%)] blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[820px] max-w-[92vw] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(2,176,175,0.16)_0%,rgba(2,176,175,0.06)_44%,transparent_72%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -left-24 h-80 w-80 rounded-full bg-[#02B0AF]/[0.1] blur-3xl"
+        className="pointer-events-none absolute -top-28 -left-24 h-80 w-80 rounded-full bg-[radial-gradient(circle_at_center,rgba(2,176,175,0.13)_0%,rgba(2,176,175,0.03)_45%,transparent_72%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 right-8 h-96 w-96 rounded-full bg-[#02B0AF]/[0.09] blur-3xl"
+        className="pointer-events-none absolute -bottom-32 right-8 h-96 w-96 rounded-full bg-[radial-gradient(circle_at_center,rgba(2,176,175,0.12)_0%,rgba(2,176,175,0.03)_45%,transparent_72%)]"
       />
 
       <Container className="relative z-10">

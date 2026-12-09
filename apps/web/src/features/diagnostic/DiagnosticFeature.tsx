@@ -58,15 +58,15 @@ export function DiagnosticFeature() {
       {/* Subtle Diffused Center + Side Brand Teal Ambient Glows */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[540px] w-[780px] max-w-[92vw] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(2,176,175,0.16)_0%,rgba(2,176,175,0.05)_46%,transparent_74%)] blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[540px] w-[780px] max-w-[92vw] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(2,176,175,0.16)_0%,rgba(2,176,175,0.05)_46%,transparent_74%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-28 top-1/4 h-80 w-80 rounded-full bg-[#02B0AF]/[0.09] blur-3xl"
+        className="pointer-events-none absolute -left-28 top-1/4 h-80 w-80 rounded-full bg-[radial-gradient(circle_at_center,rgba(2,176,175,0.12)_0%,rgba(2,176,175,0.03)_45%,transparent_72%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-28 bottom-1/4 h-80 w-80 rounded-full bg-[#02B0AF]/[0.09] blur-3xl"
+        className="pointer-events-none absolute -right-28 bottom-1/4 h-80 w-80 rounded-full bg-[radial-gradient(circle_at_center,rgba(2,176,175,0.12)_0%,rgba(2,176,175,0.03)_45%,transparent_72%)]"
       />
 
       <Container className="relative z-10">

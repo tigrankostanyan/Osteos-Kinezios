@@ -5,7 +5,7 @@ const { isPiiEncryptionEnabled } = require("../lib/piiCrypto");
 const { startRetention } = require("./retention");
 const { logJson } = require("./logger");
 const PORT = process.env.PORT || 3300;
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "";
 const DB_RETRY_MAX_DELAY_MS = 30 * 1000;
 module.exports = function server(app) {
   if (process.env.NODE_ENV === "production" && !isPiiEncryptionEnabled()) {
@@ -19,9 +19,9 @@ module.exports = function server(app) {
   // Bind the HTTP listener first: gating it on the DB sync means a
   // restarting/slow database leaves the server silently not listening,
   // and every request (including login) dies with an empty reply.
-  const server = app.listen(PORT, HOST, () =>
-    console.log(`App running on http://${HOST}:${PORT}...`),
-  );
+  const onListen = () =>
+    console.log(`App running on http://${HOST || "127.0.0.1"}:${PORT}...`);
+  const server = HOST ? app.listen(PORT, HOST, onListen) : app.listen(PORT, onListen);
   security.configureServerTimeout(server);
 
   let shuttingDown = false;

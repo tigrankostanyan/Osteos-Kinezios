@@ -45,11 +45,11 @@ export function Comparison() {
       className="relative bg-[#f3f9f8] py-14 sm:py-24 border-y border-[#e2f0ee] overflow-hidden scroll-mt-20"
     >
       <div
-        className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-[#02B0AF]/5 blur-3xl"
+        className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-[radial-gradient(circle_at_center,rgba(2,176,175,0.09)_0%,transparent_70%)]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -right-40 bottom-1/4 h-96 w-96 rounded-full bg-[#02B0AF]/5 blur-3xl"
+        className="pointer-events-none absolute -right-40 bottom-1/4 h-96 w-96 rounded-full bg-[radial-gradient(circle_at_center,rgba(2,176,175,0.09)_0%,transparent_70%)]"
         aria-hidden="true"
       />
 

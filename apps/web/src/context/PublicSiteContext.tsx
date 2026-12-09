@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { DEFAULT_ADMIN_SETTINGS } from '@/features/admin/data/defaultSiteSettings';
+import { syncFavicon } from '@/lib/favicon';
 import type {
   AdminConsultationItem,
   AdminFaqItem,
@@ -106,6 +107,10 @@ export function PublicSiteProvider({ children }: { children: ReactNode }) {
       mountedRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    syncFavicon(media.logo);
+  }, [media.logo]);
 
   useEffect(() => {
     if (loadedRef.current.core) return;

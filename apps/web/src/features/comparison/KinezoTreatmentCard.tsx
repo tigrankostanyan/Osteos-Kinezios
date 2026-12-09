@@ -31,7 +31,7 @@ export function KinezoTreatmentCard({
     >
       <div className="h-full bg-gradient-to-br from-[#019897] via-[#02B0AF] to-[#01a8a7] text-white rounded-[22px] xs:rounded-[28px] sm:rounded-[36px] p-4 xs:p-6 sm:p-10 lg:p-12 xl:p-14 shadow-[0_20px_50px_rgba(2,176,175,0.36)] md:scale-[1.01] flex flex-col justify-between relative overflow-hidden border border-teal-300/40 z-10">
         <div
-          className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-white/15 blur-2xl"
+          className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.18)_0%,transparent_70%)]"
           aria-hidden="true"
         />
 

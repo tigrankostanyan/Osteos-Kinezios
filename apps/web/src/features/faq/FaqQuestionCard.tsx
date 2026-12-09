@@ -69,7 +69,7 @@ export function FaqQuestionCard() {
           <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#019897] via-[#02B0AF] to-[#36bebe]" />
 
           <div
-            className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-gradient-to-br from-[#02B0AF]/15 to-transparent blur-2xl"
+            className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-[radial-gradient(circle_at_center,rgba(2,176,175,0.16)_0%,transparent_70%)]"
             aria-hidden="true"
           />
 

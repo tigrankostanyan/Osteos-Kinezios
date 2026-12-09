@@ -1,9 +1,31 @@
 const cors = require("cors");
-const allowedOrigins = [
+
+function expandOriginVariants(rawOrigins) {
+  const set = new Set();
+  for (const raw of rawOrigins) {
+    if (!raw || typeof raw !== "string") continue;
+    const normalized = raw.trim().replace(/\/+$/, "");
+    if (!normalized) continue;
+    set.add(normalized);
+    try {
+      const u = new URL(normalized);
+      if (u.hostname.startsWith("www.")) {
+        set.add(`${u.protocol}//${u.hostname.slice(4)}${u.port ? `:${u.port}` : ""}`);
+      } else if (u.hostname.includes(".")) {
+        set.add(`${u.protocol}//www.${u.hostname}${u.port ? `:${u.port}` : ""}`);
+      }
+    } catch {
+      // ignore invalid URL entries
+    }
+  }
+  return Array.from(set);
+}
+
+const allowedOrigins = expandOriginVariants([
   process.env.CLIENT_URL,
   process.env.ADMIN_URL,
   process.env.FRONTEND_URL,
-].filter(Boolean);
+]);
 const DEV_LOCAL_ORIGIN_RE =
   /^http:\/\/(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/i;
 const corsOptions = {

@@ -42,26 +42,18 @@ export function PhotoSlotBox({
 
   if (compact) {
     return (
-      <div className="group relative shrink-0">
+      <div className="relative shrink-0">
         {fileInput}
-        <div className={`relative overflow-hidden ${className}`}>
+        <div
+          onClick={() => !isUploading && inputRef.current?.click()}
+          className={`relative overflow-hidden cursor-pointer ${className}`}
+        >
           <img src={src} alt={label} className={imgClassName} />
-          <button
-            type="button"
-            disabled={isUploading}
-            onClick={() => inputRef.current?.click()}
-            title={isUploading ? 'Վերբեռնվում է...' : `Փոխել՝ ${label}`}
-            aria-label={isUploading ? 'Վերբեռնվում է...' : `Փոխել՝ ${label}`}
-            className={`absolute inset-0 flex items-center justify-center bg-[#0c232c]/50 text-white transition-opacity cursor-pointer ${
-              isUploading ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-            }`}
-          >
-            {isUploading ? (
+          {isUploading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#0c232c]/45 text-white">
               <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Camera className="h-4 w-4" />
-            )}
-          </button>
+            </div>
+          )}
         </div>
         <button
           type="button"
@@ -82,30 +74,27 @@ export function PhotoSlotBox({
   }
 
   return (
-    <div className={`group relative overflow-hidden ${className}`}>
+    <div
+      onClick={() => !isUploading && inputRef.current?.click()}
+      className={`group relative overflow-hidden cursor-pointer ${className}`}
+    >
       {fileInput}
       <img src={src} alt={label} className={imgClassName} />
-      <button
-        type="button"
-        disabled={isUploading}
-        onClick={() => inputRef.current?.click()}
-        className={`absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#0c232c]/55 text-white transition-opacity cursor-pointer ${
-          isUploading ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-        }`}
-      >
-        {isUploading ? (
+      {isUploading && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 bg-[#0c232c]/45 text-white">
           <Loader2 className="h-5 w-5 animate-spin" />
-        ) : (
-          <Camera className="h-5 w-5" />
-        )}
-        <span className="rounded-full bg-white/20 backdrop-blur-xs px-3 py-1 text-[11px] font-bold">
-          {isUploading ? 'Վերբեռնվում է...' : `Փոխել՝ ${label}`}
-        </span>
-      </button>
+          <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold">
+            Վերբեռնվում է...
+          </span>
+        </div>
+      )}
       <button
         type="button"
         disabled={isUploading}
-        onClick={() => inputRef.current?.click()}
+        onClick={(e) => {
+          e.stopPropagation();
+          inputRef.current?.click();
+        }}
         className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#02B0AF] px-3 py-1.5 text-[11px] font-bold text-white shadow-md hover:bg-[#019897] transition-colors cursor-pointer z-10"
       >
         {isUploading ? (
@@ -113,7 +102,7 @@ export function PhotoSlotBox({
         ) : (
           <Camera className="h-3.5 w-3.5" />
         )}
-        <span>Փոխել նկարը</span>
+        <span>{isUploading ? 'Վերբեռնվում է...' : 'Փոխել նկարը'}</span>
       </button>
     </div>
   );

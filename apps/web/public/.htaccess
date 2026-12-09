@@ -37,6 +37,10 @@ DirectoryIndex index.html
   RewriteEngine On
   RewriteBase /
 
+  # Redirect www to canonical non-www origin so CORS/cookies/Turnstile stay consistent
+  RewriteCond %{HTTP_HOST} ^www\.osteos\.am$ [NC]
+  RewriteRule ^(.*)$ https://osteos.am/$1 [R=301,L]
+
   # Allow cPanel AutoSSL / Let's Encrypt verification
   RewriteCond %{REQUEST_URI} ^/\.well-known/ [NC]
   RewriteRule ^ - [L]
@@ -52,13 +56,10 @@ DirectoryIndex index.html
   RewriteCond %{REQUEST_URI} ^/assets/ [NC]
   RewriteRule ^ - [L]
 
-  # Serve existing files and directories directly
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^ - [L]
-
-  # Fallback all other frontend routes to index.html
-  RewriteRule ^ index.html [L]
+  # Fallback all other frontend routes to /index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.*)$ /index.html [L]
 </IfModule>
 
 # ==============================================================================
@@ -77,10 +78,10 @@ DirectoryIndex index.html
 # ==============================================================================
 <IfModule mod_expires.c>
   ExpiresActive On
-  ExpiresDefault "access plus 1 month"
 
-  # Never cache HTML, service worker, or manifest
+  # Never cache HTML, service worker, manifest, or API JSON
   ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/json "access plus 0 seconds"
   ExpiresByType application/manifest+json "access plus 0 seconds"
 
   # Long-term cache for Vite content-hashed assets & media

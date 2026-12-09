@@ -1,5 +1,8 @@
 const path = require("path");
 const dotenv = require("dotenv");
+process.env.UV_THREADPOOL_SIZE = 32;
+dotenv.config({ path: path.join(__dirname, ".env") });
+
 const crypto = require("crypto");
 const security = require("./src/security");
 const redis = require("./src/utils/redisClient");
@@ -18,9 +21,6 @@ const metrics = require("./src/utils/metrics");
 const { requestLogMiddleware } = require("./src/utils/logger");
 const createImageNegotiation = require("./src/utils/imageNegotiation");
 const AppError = require("./src/utils/appError");
-
-process.env.UV_THREADPOOL_SIZE = 32;
-dotenv.config({ path: path.join(__dirname, ".env") });
 
 const app = express();
 app.disable("x-powered-by");
@@ -197,4 +197,9 @@ app.all("*", (req, res, next) => {
 app.use(globalErrorHandler);
 module.exports = app;
 
-if (require.main === module) Server(app);
+if (
+  require.main === module ||
+  (!process.env.JEST_WORKER_ID && process.env.NODE_ENV !== "test")
+) {
+  Server(app);
+}

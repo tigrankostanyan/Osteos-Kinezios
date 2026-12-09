@@ -15,6 +15,25 @@ import { TestimonialsView } from '@/features/admin/views/TestimonialsView';
 export function AdminPanel() {
   const { activePage } = useAdminStore();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem('kinezo_admin_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('kinezo_admin_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -22,9 +41,18 @@ export function AdminPanel() {
 
   return (
     <div className="flex min-h-screen w-full bg-[#F5F8FA] text-[#112327] font-sans">
-      <AdminSidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
+      <AdminSidebar
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={handleToggleCollapse}
+      />
 
-      <div className="flex flex-1 flex-col min-w-0 lg:pl-[256px] min-h-screen">
+      <div
+        className={`flex flex-1 flex-col min-w-0 min-h-screen transition-[padding] duration-300 ease-out ${
+          sidebarCollapsed ? 'lg:pl-[80px]' : 'lg:pl-[256px]'
+        }`}
+      >
         <AdminTopbar onOpenMobile={() => setMobileOpen(true)} />
 
         <main className="mx-auto flex-1 w-full max-w-[1680px] px-3.5 xs:px-5 sm:px-7 lg:px-8 py-5 sm:py-7 lg:py-8">
